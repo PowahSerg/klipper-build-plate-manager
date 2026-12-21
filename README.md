@@ -56,6 +56,7 @@ Mostly to **protect me from myself**.
 This project builds on ideas from the Klipper and Voron community:
 
 - **Original Build Sheet Manager Concept:** Inspired by **garethky's** pioneering [Build Sheet Manager & Adjust Live Z](https://klipper.discourse.group/t/build-sheet-manager-adjust-live-z/4013) (`garethky/klipper-voron2.4-config`) and community derivatives such as [Basdiani/Buildplatemanager](https://github.com/Basdiani/Buildplatemanager).
+- **Experimental Automatic Plate Recognition:** Blame **@shorty_au** for making me do this — see [`vision/README.md`](vision/README.md) for the slim 3D-printed binary block strip (`54 × 8 mm`), OpenCV detector, and zero-config `"New plate label detected — which plate is this?"` registration flow.
 - **Ecosystem Projects:** Built for [Klipper](https://github.com/Klipper3d/klipper) / [Kalico](https://github.com/KalicoCrew/kalico), [Mainsail](https://github.com/mainsail-crew/mainsail), [KlipperScreen](https://github.com/KlipperScreen/KlipperScreen) (using its official `addons/` loader), and [Cartographer3D](https://cartographer3d.com/) / Beacon / Voron Tap touch probes.
 
 ### What Has Been Changed & Improved in This Version
