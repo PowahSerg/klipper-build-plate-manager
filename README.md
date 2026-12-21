@@ -8,14 +8,29 @@
 
 A complete, Prusa-style **multi-build-plate manager** for **Klipper / Kalico** printers (built and battle-tested on a **Voron 2.4 350mm** with **Cartographer V3 Touch**, **Mainsail**, and **KlipperScreen**).
 
-It gives every physical build sheet its own persisted Z-offset, validates filament and bed-temperature compatibility *before* your print begins, and integrates natively into **Mainsail** and **KlipperScreen** with dedicated UI panels.
+It gives every physical build sheet its own persisted Z-offset, validates filament and bed-temperature compatibility *before* your print begins, optionally shifts bed temperatures for CryoGrip / cool plates, and integrates natively into **Mainsail** and **KlipperScreen** with dedicated UI panels.
+
+### Why I Built This
+
+Mostly to **protect me from myself**.
+
+1. **Don't cancel my print — I'm an adult (and also impatient).**
+   I wanted the printer to check whether my filament actually belongs on the build plate currently sitting on the bed. If I'm about to print ABS at 110°C on my PEK Rainbow plate, by all means pop up a giant warning telling me I'm an idiot — *but still let me hit **Override and Print Anyway*** if I insist on making questionable life choices.
+2. **"Doesn't OrcaSlicer already have build plate types?"**
+   Yes! And Orca bakes that plate's Z-offset straight into the `.gcode` file. Which is great right up until you want to reprint that exact same sliced file on a *different* build plate without going back to the slicer. Keeping per-plate offsets (and CryoGrip temp offsets) on the printer means any G-code file works on any compatible plate.
+3. **Cartographer Touch finds Z=0, not your preferred squish.**
+   I run Cartographer with Touch, so it handles Z-homing on its own — *except* different surfaces still want different amounts of first-layer squish (Smooth PEI vs. Textured PEI vs. PEO/PEK vs. CryoGrip).
+4. **No more first-layer-test tax every time I swap sheets.**
+   I used to dread swapping build plates because it meant running a first-layer test and babystepping all over again every single time. Now I only have to dial in a plate **the first time I use it**, tap **Save**, and swap plates whenever I feel like it.
 
 ### Table of Contents
+- [Why I Built This](#why-i-built-this)
 - [Visual Overview](#visual-overview)
 - [Attribution & Credits](#attribution--credits)
 - [How It Works](#how-it-works)
 - [Installation on Another Voron / Klipper Printer](#installation-on-another-voron--klipper-printer)
 - [Customizing Your Build Plates](#customizing-your-build-plates)
+- [CryoGrip & Cool Plate Automatic Bed Temp Offsets](#cryogrip--cool-plate-automatic-bed-temp-offsets)
 - [Migrating an Existing Probe Z-Offset](#migrating-an-existing-probe-z-offset-cartographer-touch--beacon--tap)
 - [User Macros Reference](#user-macros-reference)
 - [Troubleshooting & FAQ](#troubleshooting--faq)
@@ -48,10 +63,11 @@ This project builds on ideas from the Klipper and Voron community:
 |---|---|---|
 | **Pre-Print Plate Confirmation** | Passive — relies on remembering to swap the active sheet before starting a print | **Interactive pre-print modal** (`action:prompt_*`) pauses `PRINT_START` while the bed pre-heats and asks you to confirm the installed plate across Mainsail, KlipperScreen, and Mobileraker |
 | **Filament & Bed-Temp Safety** | Not checked | **Automatic material & max-bed-temp validation**: normalizes slicer filament names (`PLA+`, `PETG-CF`, `ABS-GF`, `PAHT-CF`, `TPU 95A`, etc.) and flags **Caution** (e.g. PETG/TPU on Smooth PEI needing glue stick) or **Incompatible** (e.g. ABS at `110°C` on an `85°C` PEO/PEK plate) with Swap / Override / Cancel actions |
+| **CryoGrip / Cool Plate Temp Offsets** | Requires separate slicer filament profiles or re-slicing | **Optional per-filament `bed_temp_offset`** (e.g. `{'PLA': -20, 'PETG': -20}`): automatically shifts the bed target before `max_bed_temp` validation and `M140`/`M190` so the same PEI-sliced G-code runs cool on CryoGrip plates |
 | **KlipperScreen UI** | Relies on raw macros or static `[menu]` entries | **Native GTK `Build Plates` panel add-on** (`addons/build_plates.py`) that dynamically reads your plate registry and `saved_variables`, shows Active Plate / Saved Z / Live Z, and provides Mainsail-style `0.005 / 0.01 / 0.025 / 0.05 mm` Z nudge buttons + one-tap **Save Live Z** — without modifying any KlipperScreen core files |
 | **KlipperScreen Fine Tuning** | Stock KlipperScreen only allows 2 Z-babystep intervals (`0.01`, `0.05`) | **Optional `fine_tune_z.py` add-on** expands Fine Tuning to **4 Mainsail-style intervals** (`0.005`, `0.01`, `0.025`, `0.05 mm`) and adds a one-tap **Save to Plate** button right next to `Z+` / `Z-` |
 | **Mainsail Integration** | Macros mixed into the general Macros list | **Dedicated `Build Plates` dashboard card** (`scripts/setup-mainsail-panel.py`) with the 4 build plate macros hidden from your general Macros panel |
-| **Touch / Tap Probe Safety** | Defaults uncalibrated sheets to `0.000 mm` | **Safe `+0.050 mm` default** for any uncalibrated plate so new sheets start slightly high (babystep *down* instead of dragging the nozzle), plus documented Cartographer/Beacon sign conversion |
+| **Touch / Tap Probe Safety** | Defaults uncalibrated sheets to `0.000 mm` | **Automatic `SET_GCODE_OFFSET Z=0` safety reset** before homing and before applying the plate offset, **safe `+0.050 mm` default** for any uncalibrated plate (babystep *down* instead of scraping the nozzle), plus documented Cartographer/Beacon sign conversion |
 | **Pause / Cancel Safety** | Standard `RESUME` / `CANCEL_PRINT` | **Guarded `RESUME` and `CANCEL_PRINT`**: pressing Resume before picking a plate re-opens the picker; pressing Cancel before picking a plate aborts cleanly without running `PRINT_END` on unhomed axes |
 | **Restart-Free Persistence** | Uses `[save_variables]` | Persists `active_plate` and `plate_offset_<key>` in `saved_variables.cfg` — **no Klipper restart required** when updating offsets |
 
@@ -63,13 +79,13 @@ This project builds on ideas from the Klipper and Voron community:
 flowchart LR
     A["Slicer Start G-Code<br/>(BED, EXTRUDER, FILAMENT)"] --> B["PRINT_START<br/>M140 heats bed + PAUSE_BASE"]
     B --> C["Interactive Plate Picker<br/>(Mainsail / KlipperScreen)"]
-    C --> D{"Compatible &<br/>Bed <= Max Temp?"}
+    C --> D{"Compatible &<br/>Effective Bed <= Max?"}
     D -- "Caution / Incompatible" --> E["Warning Modal<br/>Swap / Override / Cancel"]
     E -- "Swap" --> C
     E -- "Override" --> F
-    D -- "OK" --> F["_PLATE_CONFIRM<br/>Saves active_plate"]
+    D -- "OK" --> F["_PLATE_CONFIRM<br/>Saves plate + Bed Offset + Z=0"]
     F --> G["_PRINT_START_CONTINUE<br/>QGL + Bed Mesh + Touch Home"]
-    G --> H["SET_GCODE_OFFSET Z=plate_offset<br/>+ RESUME_BASE"]
+    G --> H["SET_GCODE_OFFSET Z=0<br/>then Z=plate_offset + RESUME_BASE"]
     H --> I["Print + Live Babystepping"]
     I --> J["SAVE_PLATE_OFFSET<br/>saved_variables.cfg"]
 ```
@@ -152,13 +168,17 @@ default_type: echo
 See [`examples/print_start_snippet.cfg`](examples/print_start_snippet.cfg) for the full template.
 
 1. `PRINT_START` captures `BED`, `EXTRUDER`, `CHAMBER`, and `FILAMENT`, starts bed heating (`M140`), sets `awaiting_plate = True`, pauses the virtual SD card with `PAUSE_BASE`, and calls `_PLATE_PROMPT_SHOW`.
-2. `_PRINT_START_CONTINUE` runs your normal homing, heatsoak, `QUAD_GANTRY_LEVEL` (or `Z_TILT_ADJUST`), `BED_MESH_CALIBRATE`, and final Z0 homing (`CARTOGRAPHER_TOUCH_HOME` / Beacon Contact / Voron Tap).
-3. Right after your final Z0 homing (and before purging), apply the plate's offset:
+2. `_PLATE_CONFIRM` automatically runs `SET_GCODE_OFFSET Z=0` before calling `_PRINT_START_CONTINUE` (and updates `pending_bed` / `M140` if your plate has a `bed_temp_offset`).
+3. `_PRINT_START_CONTINUE` runs your normal homing, heatsoak (`M190 S{target_bed}` using `params.BED|default(bp.pending_bed)|int`), `QUAD_GANTRY_LEVEL` (or `Z_TILT_ADJUST`), `BED_MESH_CALIBRATE`, and final Z0 homing (`CARTOGRAPHER_TOUCH_HOME` / Beacon Contact / Voron Tap).
+4. Right after your final Z0 homing (and before purging), force the G-code Z-offset to `0` and then apply the plate's offset:
 
 ```gcode
+SET_GCODE_OFFSET Z=0
 SET_GCODE_OFFSET Z={plate_offset} MOVE=0
 RESPOND MSG='{"📏 Applied %s Z offset: %+.4fmm" % (plate_name, plate_offset)}'
 ```
+
+> **Safety note:** Forcing `SET_GCODE_OFFSET Z=0` before homing and right before applying `{plate_offset}` ensures leftover live babystepping or slicer Z-offsets can never accidentally stack with your plate's saved offset. If you also have a saved probe `z_offset` in `printer.cfg` (e.g. `[cartographer touch_model default]`), see [Migrating an Existing Probe Z-Offset](#migrating-an-existing-probe-z-offset-cartographer-touch--beacon--tap) below.
 
 #### Step 4: Guard `RESUME` and `CANCEL_PRINT`
 Add the `awaiting_plate` checks from [`examples/pause_resume_snippet.cfg`](examples/pause_resume_snippet.cfg) to your `RESUME` and `CANCEL_PRINT` macros:
@@ -223,7 +243,36 @@ Or configure it manually in Mainsail:
 
 ## Customizing Your Build Plates
 
-Edit `variable_plates` and `variable_plate_order` at the top of `build_plates.cfg`:
+Every build plate lives inside `[gcode_macro _BUILD_PLATES]` at the top of `build_plates.cfg` in two variables:
+1. **`variable_plates`** — a dictionary mapping each plate's unique lowercase key (e.g. `'g10_garolite'`) to its rules.
+2. **`variable_plate_order`** — a list of those exact keys controlling the order buttons appear in Mainsail and KlipperScreen.
+
+> **Important:** Whenever you add a new plate to `variable_plates`, make sure you also add its key to `variable_plate_order` — otherwise it won't show up in the picker or `LIST_PLATES`.
+
+### Plate Entry Fields
+
+| Field | Required? | Description |
+|---|---|---|
+| `name` | Yes | Friendly display name shown on Mainsail prompt buttons and KlipperScreen tiles (e.g. `'CryoGrip Frostbite'`). |
+| `max_bed_temp` | Yes | Maximum safe bed temperature in `°C`. If the effective bed temp exceeds this, the printer flags **Incompatible**. |
+| `compatible` | Yes | List of filament families that print cleanly with no special prep. |
+| `caution` | Yes | Dictionary of `{'FAMILY': 'Warning message'}` for materials that need glue stick, release agent, or extra care (use `{}` if none). |
+| `bed_temp_offset` | Optional | Dictionary of `{'FAMILY': delta_C}` to automatically shift the slicer's bed temp for cool/CryoGrip plates (e.g. `{'PLA': -20, 'PETG': -20}`). Omit or use `{}` for standard plates. |
+
+**How filament family names work:** Slicer filament names are automatically normalized before checking `compatible`, `caution`, and `bed_temp_offset`:
+- `PLA`, `PLA+`, `PLA-CF`, `PLA Silk` → **`PLA`**
+- `PETG`, `PETG-CF`, `PET` → **`PETG`**
+- `ABS`, `ABS+`, `ABS-GF`, `HIPS` → **`ABS`**
+- `ASA`, `ASA-CF` → **`ASA`**
+- `TPU`, `TPU 95A`, `TPE`, `FLEX` → **`TPU`**
+- `PC`, `PC-CF`, `PC-ABS` → **`PC`**
+- `PA`, `PA6-CF`, `PA12`, `PAHT-CF`, `NYLON` → **`PA`**
+- Any other filament name is matched verbatim (uppercase), so you can add custom families like `'PVB'` or `'PCTG'` directly if you print them.
+- Any filament family **not** listed in `compatible` or `caution` is automatically flagged as **Incompatible** (with an **Override and Print Anyway** button if you're feeling brave).
+
+### Clear Example: Configuring Different Kinds of Plates
+
+Here is a complete example showing how to configure several popular plate types — Textured PEI, Smooth PEI, BIQU CryoGrip Frostbite, BIQU CryoGrip Glacier, G10/Garolite, Holographic PEO/PEK, and Glass — all side by side:
 
 ```ini
 variable_plates: {
@@ -240,19 +289,70 @@ variable_plates: {
         'caution': {
             'PETG': 'PETG can bond permanently to Smooth PEI — apply glue stick/release agent first.',
             'TPU': 'TPU can tear Smooth PEI — apply glue stick/release agent first.',
+            'PC': 'PC can over-adhere to Smooth PEI — apply glue stick/release agent first.',
+            'PA': 'Nylon/PA needs glue stick on Smooth PEI for reliable adhesion/release.',
         },
     },
-    'peo_pey': {
-        'name': 'PEO/PEY Carbon',
+    'cryogrip_frostbite': {
+        'name': 'CryoGrip Frostbite',
+        'max_bed_temp': 70,
+        'compatible': ['PLA', 'PETG'],
+        'caution': {},
+        'bed_temp_offset': {'PLA': -20, 'PETG': -20},
+    },
+    'cryogrip_glacier': {
+        'name': 'CryoGrip Glacier',
+        'max_bed_temp': 120,
+        'compatible': ['PLA', 'PETG', 'ABS', 'ASA', 'TPU', 'PC', 'PA'],
+        'caution': {},
+        'bed_temp_offset': {'PLA': -15, 'PETG': -15},
+    },
+    'g10_garolite': {
+        'name': 'G10 / Garolite',
+        'max_bed_temp': 120,
+        'compatible': ['PLA', 'PETG', 'ABS', 'ASA', 'TPU', 'PA'],
+        'caution': {
+            'PC': 'PC may need a brim or light glue stick on G10 to prevent warping.',
+        },
+    },
+    'pek_rainbow': {
+        'name': 'PEK Rainbow',
         'max_bed_temp': 85,
         'compatible': ['PLA', 'PETG', 'TPU'],
         'caution': {},
     },
+    'glass': {
+        'name': 'Borosilicate Glass',
+        'max_bed_temp': 120,
+        'compatible': ['PLA'],
+        'caution': {
+            'PETG': 'PETG can chip glass on cooldown — apply glue stick or hairspray first.',
+            'ABS': 'ABS needs glue stick or ABS slurry on bare glass.',
+            'TPU': 'Apply glue stick as a release layer for TPU on glass.',
+        },
+    },
 }
-variable_plate_order: ['textured_pei', 'smooth_pei', 'peo_pey']
+variable_plate_order: ['textured_pei', 'smooth_pei', 'cryogrip_frostbite', 'cryogrip_glacier', 'g10_garolite', 'pek_rainbow', 'glass']
 ```
 
-Both the pre-print prompt and the KlipperScreen **Build Plates** panel read `variable_plates` and `variable_plate_order` dynamically — no Python edits needed when you add or rename plates.
+**After editing `build_plates.cfg`:**
+1. Save and restart Klipper (`RESTART`).
+2. Both the pre-print prompt and the KlipperScreen **Build Plates** panel read `variable_plates` and `variable_plate_order` dynamically — no Python edits needed!
+3. Any brand-new plate automatically defaults to a safe **`+0.050 mm`** Z-offset until you run your first test print and tap **Save to Plate** (or set it manually with `SET_PLATE_OFFSET PLATE=g10_garolite OFFSET=0.020`).
+
+---
+
+## CryoGrip & Cool Plate Automatic Bed Temp Offsets
+
+Cool / high-adhesion plates (like **BIQU CryoGrip Pro Frostbite**, **CryoGrip Pro Glacier**, or **Cool Plate SuperTack**) grip PLA and PETG at much lower bed temperatures than standard PEI. With `bed_temp_offset`, you can keep slicing with your normal PEI filament profiles (e.g. PLA at `60°C`, PETG at `80°C`) and still reprint the exact same G-code on a CryoGrip sheet:
+
+- **How it works:**
+  1. Add `'bed_temp_offset': {'PLA': -20, 'PETG': -20}` to your CryoGrip plate entry in `variable_plates`.
+  2. When you select that plate before a print, `_PLATE_SELECT` computes the effective bed temp (`60°C - 20°C = 40°C` for PLA, `80°C - 20°C = 60°C` for PETG; clamped at `0°C` and skipped if the slicer requested `0°C`).
+  3. The `max_bed_temp` safety check validates against the **effective** bed temp — so PETG sliced at `80°C` drops to `60°C` and passes cleanly on a `70°C`-max Frostbite plate, while ABS at `110°C` (no offset) is still flagged as **Incompatible**.
+  4. `_PLATE_CONFIRM` immediately sends `M140 S{effective_bed}`, updates `pending_bed`, and passes `BED={effective_bed}` and `BED_OFFSET={bed_offset}` to `_PRINT_START_CONTINUE` so `M190` waits for the lowered temperature.
+  5. Filaments not listed in `bed_temp_offset` (e.g. ABS/ASA on a Glacier plate) keep their normal slicer bed temperature untouched.
+- **Slicer tip for layer 2+:** Keep **First Layer** and **Other Layers** bed temperatures identical in your slicer filament profile (e.g. `60°C` / `60°C`). If they differ, the slicer emits a second `M140` at Layer 2 that would reset the bed back to the un-offset slicer temperature.
 
 ---
 
