@@ -1,8 +1,24 @@
 # Klipper Build Plate Manager (Voron / Mainsail / KlipperScreen)
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
+[![Release](https://img.shields.io/badge/Release-v1.0.0-blue.svg)](CHANGELOG.md)
+[![Klipper / Kalico](https://img.shields.io/badge/Firmware-Klipper%20%7C%20Kalico-orange.svg)](https://www.klipper3d.org/)
+[![Mainsail](https://img.shields.io/badge/UI-Mainsail-00b4d8.svg)](https://docs.mainsail.xyz/)
+[![KlipperScreen](https://img.shields.io/badge/Touch-KlipperScreen-10b981.svg)](https://klipperscreen.readthedocs.io/)
+
 A complete, Prusa-style **multi-build-plate manager** for **Klipper / Kalico** printers (built and battle-tested on a **Voron 2.4 350mm** with **Cartographer V3 Touch**, **Mainsail**, and **KlipperScreen**).
 
 It gives every physical build sheet its own persisted Z-offset, validates filament and bed-temperature compatibility *before* your print begins, and integrates natively into **Mainsail** and **KlipperScreen** with dedicated UI panels.
+
+### Table of Contents
+- [Visual Overview](#visual-overview)
+- [Attribution & Credits](#attribution--credits)
+- [How It Works](#how-it-works)
+- [Installation on Another Voron / Klipper Printer](#installation-on-another-voron--klipper-printer)
+- [Customizing Your Build Plates](#customizing-your-build-plates)
+- [Migrating an Existing Probe Z-Offset](#migrating-an-existing-probe-z-offset-cartographer-touch--beacon--tap)
+- [User Macros Reference](#user-macros-reference)
+- [Troubleshooting & FAQ](#troubleshooting--faq)
 
 ---
 
@@ -264,6 +280,21 @@ For clean per-plate swapping, your base probe offset should be `0.0` (so all per
 | `SAVE_PLATE_OFFSET [PLATE=<key>]` | Saves the current live `homing_origin.z` (including babystepping) to the active (or specified) plate |
 | `SET_PLATE_OFFSET PLATE=<key> OFFSET=<mm>` | Manually sets a plate's saved Z-offset (e.g. `SET_PLATE_OFFSET PLATE=smooth_pei OFFSET=0.035`) |
 | `LIST_PLATES` | Prints all configured plates, active marker, saved Z-offsets, max bed temps, and compatible filaments to the console |
+
+---
+
+## Troubleshooting & FAQ
+
+- **KlipperScreen says `Panel build_plates does not exist`:**
+  Make sure **Enable Add-ons** is turned on in KlipperScreen (**Settings → Enable Add-ons**, or `enable_addons = True` in `KlipperScreen.conf`), `build_plates.py` is inside `~/KlipperScreen/addons/`, and KlipperScreen has been restarted. Check `~/printer_data/logs/KlipperScreen.log` for `Addon loaded: build_plates`.
+- **`Unknown command:"PAUSE_BASE"` or `CANCEL_PRINT_BASE`:**
+  Ensure `[include mainsail.cfg]` (or `fluidd.cfg`) is loaded in `printer.cfg` *before* `build_plates.cfg`, `print_start.cfg`, and `pause_resume.cfg`.
+- **Will updating KlipperScreen delete the add-ons?**
+  No — `~/KlipperScreen/addons/` is gitignored by KlipperScreen specifically for third-party add-ons, and neither add-on modifies any core KlipperScreen file.
+- **Will updating `build_plates.cfg` wipe my saved Z-offsets?**
+  No — offsets live in `~/printer_data/config/saved_variables.cfg` under `plate_offset_<key>`. As long as you keep the same plate key (e.g. `textured_pei`), your saved offsets persist across edits and restarts.
+- **Can I use this with Fluidd or Mobileraker?**
+  Yes! The pre-print `action:prompt_*` modals work natively in Mainsail, Fluidd, KlipperScreen, and Mobileraker. Only `scripts/setup-mainsail-panel.py` is Mainsail-specific.
 
 ---
 
