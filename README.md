@@ -29,6 +29,7 @@ Mostly to **protect me from myself**.
 - [Attribution & Credits](#attribution--credits)
 - [How It Works](#how-it-works)
 - [Installation on Another Voron / Klipper Printer](#installation-on-another-voron--klipper-printer)
+- [Probe-Specific Setup (Cartographer, Beacon, Voron Tap & Dockable Probes)](#probe-specific-setup-cartographer-beacon-voron-tap--dockable-probes)
 - [Customizing Your Build Plates](#customizing-your-build-plates)
 - [CryoGrip & Cool Plate Automatic Bed Temp Offsets](#cryogrip--cool-plate-automatic-bed-temp-offsets)
 - [Migrating an Existing Probe Z-Offset](#migrating-an-existing-probe-z-offset-cartographer-touch--beacon--tap)
@@ -241,6 +242,68 @@ Or configure it manually in Mainsail:
 
 ---
 
+## Probe-Specific Setup (Cartographer, Beacon, Voron Tap & Dockable Probes)
+
+The core build plate macros work with any Klipper probe — only the homing/probing block inside `_PRINT_START_CONTINUE` (see [`examples/print_start_snippet.cfg`](examples/print_start_snippet.cfg)) and how you handle your baseline probe `z_offset` differ.
+
+### Option 1: Cartographer V3 (Touch + Scan)
+- **`_PRINT_START_CONTINUE` sequence:**
+  ```gcode
+  M109 S150
+  QUAD_GANTRY_LEVEL           # Or Z_TILT_ADJUST
+  G28 Z
+  BED_MESH_CALIBRATE ADAPTIVE=1
+  CARTOGRAPHER_TOUCH_HOME
+  SET_GCODE_OFFSET Z=0
+  SET_GCODE_OFFSET Z={plate_offset} MOVE=0
+  ```
+- **Baseline `z_offset`:** Set `[cartographer touch_model default]` `z_offset = 0.0` (remember Cartographer's inverted sign — see [Migrating an Existing Probe Z-Offset](#migrating-an-existing-probe-z-offset-cartographer-touch--beacon--tap) below) so all per-plate squish lives in `saved_variables.cfg`.
+
+### Option 2: Beacon (Contact & Proximity Scan)
+- **`_PRINT_START_CONTINUE` sequence (Beacon Contact — recommended):**
+  ```gcode
+  M109 S150
+  G28 Z METHOD=CONTACT CALIBRATE=1
+  QUAD_GANTRY_LEVEL           # Or Z_TILT_ADJUST
+  BED_MESH_CALIBRATE ADAPTIVE=1
+  G28 Z METHOD=CONTACT CALIBRATE=0
+  SET_GCODE_OFFSET Z=0
+  SET_GCODE_OFFSET Z={plate_offset} MOVE=0
+  ```
+- **Baseline `z_offset`:**
+  - **Beacon Contact:** Remove any hardcoded thermal-expansion `SET_GCODE_OFFSET Z_ADJUST=...` from `PRINT_START` (or bake it into each plate's saved offset) so per-plate offsets live cleanly in `saved_variables.cfg`.
+  - **Beacon Proximity / Scan-only (no Contact):** Calibrate your baseline Beacon model on your primary sheet (`BEACON_CALIBRATE`), then store per-plate differences (including steel/coating thickness differences) in each plate's saved Z-offset.
+
+### Option 3: Voron Tap
+- **`_PRINT_START_CONTINUE` sequence:**
+  ```gcode
+  M109 S150                   # Required: keep nozzle <= 150C so Tap doesn't damage the bed
+  QUAD_GANTRY_LEVEL           # Or Z_TILT_ADJUST
+  G28 Z
+  BED_MESH_CALIBRATE ADAPTIVE=1
+  SET_GCODE_OFFSET Z=0
+  SET_GCODE_OFFSET Z={plate_offset} MOVE=0
+  ```
+- **Baseline `z_offset` (Important!):** **Keep your normal calibrated `[probe] z_offset` in `printer.cfg`** (typically negative on Tap, representing optical switch travel — do **not** set `[probe] z_offset` to `0.0`). Your per-plate `plate_offset_<key>` then acts as the small fine-tuning squish delta (e.g. `-0.030` to `+0.050 mm`) on top of Tap's baseline.
+
+### Option 4: Dockable Probes (Klicky / Euclid / Unklicky / MagProbe)
+- **`_PRINT_START_CONTINUE` sequence:**
+  ```gcode
+  Attach_Probe_Lock           # Or ATTACH_PROBE
+  QUAD_GANTRY_LEVEL           # Or Z_TILT_ADJUST
+  G28 Z
+  BED_MESH_CALIBRATE ADAPTIVE=1
+  # CALIBRATE_Z               # Only if using klipper_z_calibration (see note below)
+  Dock_Probe_Unlock           # Or DOCK_PROBE
+  SET_GCODE_OFFSET Z=0
+  SET_GCODE_OFFSET Z={plate_offset} MOVE=0
+  ```
+- **Baseline `z_offset`:**
+  - **Standard Z-endstop or probe-as-Z-endstop (without `klipper_z_calibration`):** Keep your normal `[stepper_z] position_endstop` or `[probe] z_offset` in `printer.cfg`, and apply `SET_GCODE_OFFSET Z=0` followed by `SET_GCODE_OFFSET Z={plate_offset} MOVE=0` after docking the probe. *(Note: if using a fixed physical Z-endstop pin instead of probe-as-Z-endstop, any thickness difference between build plates is simply captured in each plate's saved `plate_offset_<key>`.)*
+  - **If using `klipper_z_calibration` (`CALIBRATE_Z`):** `CALIBRATE_Z` itself sets the live G-code Z-offset (`homing_origin.z`). Do **not** run `SET_GCODE_OFFSET Z=0` *after* `CALIBRATE_Z` (it is already cleared before `G28`). Instead, replace the final two `SET_GCODE_OFFSET` lines with `SET_GCODE_OFFSET Z_ADJUST={plate_offset} MOVE=0` so the plate's delta stacks cleanly on top of `CALIBRATE_Z`, and adjust per-plate deltas with `SET_PLATE_OFFSET` rather than `SAVE_PLATE_OFFSET`.
+
+---
+
 ## Customizing Your Build Plates
 
 Every build plate lives inside `[gcode_macro _BUILD_PLATES]` at the top of `build_plates.cfg` in two variables:
@@ -344,6 +407,9 @@ variable_plate_order: ['textured_pei', 'smooth_pei', 'cryogrip_frostbite', 'cryo
 
 ## CryoGrip & Cool Plate Automatic Bed Temp Offsets
 
+> [!WARNING]
+> **Untested Feature Disclaimer:** Automatic per-plate bed temperature offsets (`bed_temp_offset`) have **not been live-tested on a printer yet** because I do not own a CryoGrip or other low-temp build plate. The macro logic and Jinja2 templates have been validated syntactically, but please keep an eye on your bed target temperature in Mainsail/KlipperScreen on your first print and open an issue if you run into any quirks!
+
 Cool / high-adhesion plates (like **BIQU CryoGrip Pro Frostbite**, **CryoGrip Pro Glacier**, or **Cool Plate SuperTack**) grip PLA and PETG at much lower bed temperatures than standard PEI. With `bed_temp_offset`, you can keep slicing with your normal PEI filament profiles (e.g. PLA at `60°C`, PETG at `80°C`) and still reprint the exact same G-code on a CryoGrip sheet:
 
 - **How it works:**
@@ -358,7 +424,7 @@ Cool / high-adhesion plates (like **BIQU CryoGrip Pro Frostbite**, **CryoGrip Pr
 
 ## Migrating an Existing Probe Z-Offset (Cartographer Touch / Beacon / Tap)
 
-For clean per-plate swapping, your base probe offset should be `0.0` (so all per-plate squish lives in `saved_variables.cfg`):
+For **Cartographer Touch** and **Beacon Contact**, your base touch offset should be `0.0` so all per-plate squish lives in `saved_variables.cfg`. *(For **Voron Tap** or **Dockable Probes**, keep your normal calibrated `[probe] z_offset` / `[stepper_z] position_endstop` in `printer.cfg` — see [Probe-Specific Setup](#probe-specific-setup-cartographer-beacon-voron-tap--dockable-probes) above.)*
 
 1. **Important Sign Check (Cartographer Touch):**
    In Cartographer's `touch_mode.py`, `contact_z = trigger_pos - model.z_offset`. That means a Cartographer `touch_model` `z_offset = -0.05` raises the nozzle `+0.05 mm` above physical touch.
