@@ -33,31 +33,52 @@ flowchart LR
 
 ---
 
-## 1. Print Your Slim Binary Block Strip (`54 mm × 8 mm`)
+## 1. Print Your Slim Binary Block Strips (Ready-to-Print OrcaSlicer `.3mf`)
 
-Open [`plate_tag_clip.scad`](plate_tag_clip.scad) in OpenSCAD:
-- **Footprint:** `54 mm` wide (X) × `8.0 mm` deep (Y) — clips flush along the front handle lip without eating into your Y axis or hitting front doors.
-- **Settings:**
-  - Set `tag_id` to any unique number from `1` to `15`.
-  - For **double-sided plates**, set `bottom_tag_id` to a second unique ID (`1`–`15`) — flipping the sheet automatically presents the other ID to the camera.
-  - Choose `mount_style = "clip"` (slides onto the front lip) or `"stick"` (flat 1.6 mm strip for 3M 468MP transfer tape / RTV silicone).
-  - Export `part = "all"` for a single-extruder filament swap at the top `0.4 mm`, or export `"white"` and `"black"` separately for MMU/multi-color.
+All **15 clip tags** and **15 flat bottom-plate labels** are pre-generated in [`vision/models/3mf/`](models/3mf/) with multi-color extruders already assigned (**Filament 1 = Matte White ASA**, **Filament 2 = Matte Black ASA**):
+
+| File / Folder | What It Is | Footprint |
+|---|---|---|
+| [`models/3mf/all_15_clips_plate.3mf`](models/3mf/all_15_clips_plate.3mf) | All 15 front-lip U-channel clips on one build plate | `54 × 8 × 3.55 mm` each |
+| [`models/3mf/all_15_bottom_labels_plate.3mf`](models/3mf/all_15_bottom_labels_plate.3mf) | All 15 flat adhesive bottom-plate labels on one build plate | `54 × 8 × 1.60 mm` each |
+| [`models/3mf/clips/`](models/3mf/clips/) | Individual front-lip clips (`plate_tag_01.3mf` … `plate_tag_15.3mf`) | `54 × 8 × 3.55 mm` |
+| [`models/3mf/bottom_labels/`](models/3mf/bottom_labels/) | Individual flat bottom labels (`plate_tag_bottom_01.3mf` … `plate_tag_bottom_15.3mf`) | `54 × 8 × 1.60 mm` |
+
+- **Drag & drop into OrcaSlicer:** Both colors (`White_Base` = Extruder 1, `Black_Pattern` = Extruder 2) load pre-assigned onto your own printer/filament profiles with no profile overwrite prompts.
+- **Double-sided build plates:** Clip a top tag (`plate_tag_01.3mf`) onto the front lip and stick a flat bottom label (`plate_tag_bottom_02.3mf`) onto the opposite side of the front ear with 3M 468MP transfer tape or RTV silicone — flipping the sheet automatically presents the other ID.
 - **Filament:** Print in **matte white + matte black ASA or ABS** (handles 110°C+ beds and avoids chamber LED glare).
+- **Custom plate thickness?** Edit [`plate_tag_clip.scad`](plate_tag_clip.scad) or re-run `python3 vision/generate_3mf_labels.py`.
 
 ---
 
-## 2. Install OpenCV & `detect_plate.py` on Your Klipper Host
+## 2. One-Command Automated Install (Zero Manual Config)
+
+SSH into your Klipper host (Raspberry Pi) and run:
 
 ```bash
-sudo apt update
-sudo apt install -y python3-opencv python3-numpy
-
-mkdir -p ~/printer_data/config/scripts
-cp vision/detect_plate.py ~/printer_data/config/scripts/detect_plate.py
-chmod +x ~/printer_data/config/scripts/detect_plate.py
+cd ~/klipper-build-plate-manager
+git checkout experimental/automatic-plate-recognition
+chmod +x vision/install-auto-detect.sh
+./vision/install-auto-detect.sh
 ```
 
-Test it from SSH before wiring into `PRINT_START`:
+The installer automatically:
+1. Checks Moonraker and **aborts safely** if a print is currently running or paused.
+2. Installs `python3-opencv` and `python3-numpy` if missing.
+3. Installs Klipper's **`gcode_shell_command`** extension (from local KIAUH or official GitHub) if missing.
+4. Copies `detect_plate.py` into `~/printer_data/config/scripts/` and updates `macros/build_plates.cfg` while **preserving your existing custom `variable_plates` list**.
+5. Auto-detects your Crowsnest webcam snapshot URL and generates `macros/auto_plate_detect.cfg`.
+6. Safely adds required `[include ...]` / `[save_variables]` / `[respond]` entries to `printer.cfg` **above `#*# <--- SAVE_CONFIG --->`** (with timestamped backups).
+7. Automatically updates `_PLATE_PROMPT_SHOW` → `SCAN_PLATE` inside your `PRINT_START` macro (with a backup).
+8. Restarts Klipper and runs a quick live camera dry-run test.
+
+*(Optional flags: `--camera-url <url>`, `--moonraker <url>`, `--roi x,y,w,h`, `--no-restart`.)*
+
+---
+
+## 3. Manual / Custom Testing
+
+To test framing or tune a Region of Interest (`--roi x,y,w,h`) from SSH:
 
 ```bash
 python3 ~/printer_data/config/scripts/detect_plate.py \
@@ -66,13 +87,4 @@ python3 ~/printer_data/config/scripts/detect_plate.py \
   --debug-image /tmp/plate_debug.jpg
 ```
 
-*(Tip: Passing `--roi x,y,w,h` crops around your front build plate ear for faster, cleaner detection.)*
-
----
-
-## 3. Wire Into Klipper (`SCAN_PLATE`)
-
-1. Ensure you have KIAUH's **`gcode_shell_command`** extension installed.
-2. Add the `[gcode_shell_command _DETECT_BUILD_PLATE_CMD]` and `[gcode_macro SCAN_PLATE]` blocks from [`examples/auto_detect_snippet.cfg`](../examples/auto_detect_snippet.cfg).
-3. In your `PRINT_START` macro, replace `_PLATE_PROMPT_SHOW` with `SCAN_PLATE`.
-4. Run `LIST_PLATES` anytime to see each plate's saved Z-offset, bed temp offsets, and bound `Tag: #N`.
+Run `LIST_PLATES` in Mainsail/KlipperScreen anytime to see each plate's saved Z-offset, bed temp offsets, and bound `Tag: #N`.
