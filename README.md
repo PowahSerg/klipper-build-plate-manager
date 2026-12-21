@@ -307,7 +307,7 @@ The core build plate macros work with any Klipper probe — only the homing/prob
 ## Customizing Your Build Plates
 
 Every build plate lives inside `[gcode_macro _BUILD_PLATES]` at the top of `build_plates.cfg` in two variables:
-1. **`variable_plates`** — a dictionary mapping each plate's unique lowercase key (e.g. `'g10_garolite'`) to its rules.
+1. **`variable_plates`** — a dictionary mapping each plate's unique lowercase key (e.g. `'cryogrip_frostbite'`) to its rules.
 2. **`variable_plate_order`** — a list of those exact keys controlling the order buttons appear in Mainsail and KlipperScreen.
 
 > **Important:** Whenever you add a new plate to `variable_plates`, make sure you also add its key to `variable_plate_order` — otherwise it won't show up in the picker or `LIST_PLATES`.
@@ -335,7 +335,7 @@ Every build plate lives inside `[gcode_macro _BUILD_PLATES]` at the top of `buil
 
 ### Clear Example: Configuring Different Kinds of Plates
 
-Here is a complete example showing how to configure several popular plate types — Textured PEI, Smooth PEI, BIQU CryoGrip Frostbite, BIQU CryoGrip Glacier, G10/Garolite, Holographic PEO/PEK, and Glass — all side by side:
+Here is a complete example showing how to configure several popular plate types — Textured PEI, Smooth PEI, BIQU CryoGrip Frostbite, BIQU CryoGrip Glacier, and Holographic PEO/PEK — all side by side:
 
 ```ini
 variable_plates: {
@@ -370,38 +370,20 @@ variable_plates: {
         'caution': {},
         'bed_temp_offset': {'PLA': -15, 'PETG': -15},
     },
-    'g10_garolite': {
-        'name': 'G10 / Garolite',
-        'max_bed_temp': 120,
-        'compatible': ['PLA', 'PETG', 'ABS', 'ASA', 'TPU', 'PA'],
-        'caution': {
-            'PC': 'PC may need a brim or light glue stick on G10 to prevent warping.',
-        },
-    },
     'pek_rainbow': {
         'name': 'PEK Rainbow',
         'max_bed_temp': 85,
         'compatible': ['PLA', 'PETG', 'TPU'],
         'caution': {},
     },
-    'glass': {
-        'name': 'Borosilicate Glass',
-        'max_bed_temp': 120,
-        'compatible': ['PLA'],
-        'caution': {
-            'PETG': 'PETG can chip glass on cooldown — apply glue stick or hairspray first.',
-            'ABS': 'ABS needs glue stick or ABS slurry on bare glass.',
-            'TPU': 'Apply glue stick as a release layer for TPU on glass.',
-        },
-    },
 }
-variable_plate_order: ['textured_pei', 'smooth_pei', 'cryogrip_frostbite', 'cryogrip_glacier', 'g10_garolite', 'pek_rainbow', 'glass']
+variable_plate_order: ['textured_pei', 'smooth_pei', 'cryogrip_frostbite', 'cryogrip_glacier', 'pek_rainbow']
 ```
 
 **After editing `build_plates.cfg`:**
 1. Save and restart Klipper (`RESTART`).
 2. Both the pre-print prompt and the KlipperScreen **Build Plates** panel read `variable_plates` and `variable_plate_order` dynamically — no Python edits needed!
-3. Any brand-new plate automatically defaults to a safe **`+0.050 mm`** Z-offset until you run your first test print and tap **Save to Plate** (or set it manually with `SET_PLATE_OFFSET PLATE=g10_garolite OFFSET=0.020`).
+3. Any brand-new plate automatically defaults to a safe **`+0.050 mm`** Z-offset until you run your first test print and tap **Save to Plate** (or set it manually with `SET_PLATE_OFFSET PLATE=cryogrip_frostbite OFFSET=0.020`).
 
 ---
 
