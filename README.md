@@ -244,6 +244,9 @@ Or configure it manually in Mainsail:
 
 ## Probe-Specific Setup (Cartographer, Beacon, Voron Tap & Dockable Probes)
 
+> [!WARNING]
+> **Untested Alternative Probe Configurations:** This macro suite has **only been live-tested on a Voron 2.4 with Cartographer V3 Touch**. The **Beacon**, **Voron Tap**, and **Dockable Probe (Klicky / Euclid / Unklicky)** configurations below are **untested** and provided as starting templates — please watch your first homing/probing sequence and first layer closely (finger on E-stop!) and open an issue or PR if any adjustments are needed.
+
 The core build plate macros work with any Klipper probe — only the homing/probing block inside `_PRINT_START_CONTINUE` (see [`examples/print_start_snippet.cfg`](examples/print_start_snippet.cfg)) and how you handle your baseline probe `z_offset` differ.
 
 ### Option 1: Cartographer V3 (Touch + Scan)
