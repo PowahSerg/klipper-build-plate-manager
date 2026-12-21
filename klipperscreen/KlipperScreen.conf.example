@@ -1,0 +1,27 @@
+# =====================================================================
+#   KlipperScreen.conf Snippet for Build Plate Manager
+# =====================================================================
+# Copy the menu sections BELOW into your ~/printer_data/config/KlipperScreen.conf
+# ABOVE the "#~# --- Do not edit below this line ---" block.
+#
+# Also ensure "Enable Add-ons" is turned on in KlipperScreen Settings
+# (or add "enable_addons = True" under [main]).
+
+[menu __main build_plates]
+name: Build Plates
+icon: bed-level
+panel: build_plates
+
+[menu __print build_plates]
+name: Build Plates
+icon: bed-level
+panel: build_plates
+
+# Optional: hide the raw build plate macros from the KlipperScreen Macros list
+# (merge these lines into your existing [displayed_macros Printer] section):
+#
+# [displayed_macros Printer]
+# select_plate = False
+# save_plate_offset = False
+# set_plate_offset = False
+# list_plates = False

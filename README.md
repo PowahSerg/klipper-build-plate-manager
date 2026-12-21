@@ -1,0 +1,272 @@
+# Klipper Build Plate Manager (Voron / Mainsail / KlipperScreen)
+
+A complete, Prusa-style **multi-build-plate manager** for **Klipper / Kalico** printers (built and battle-tested on a **Voron 2.4 350mm** with **Cartographer V3 Touch**, **Mainsail**, and **KlipperScreen**).
+
+It gives every physical build sheet its own persisted Z-offset, validates filament and bed-temperature compatibility *before* your print begins, and integrates natively into **Mainsail** and **KlipperScreen** with dedicated UI panels.
+
+---
+
+## Visual Overview
+
+### How It Works
+![Klipper Build Plate Manager Workflow](docs/images/workflow-diagram.jpg)
+
+### Mainsail Dashboard Panel & Pre-Print Compatibility Prompts
+![Mainsail Build Plates Panel and Pre-Print Modals](docs/images/mainsail-prompts.jpg)
+
+### KlipperScreen Native Build Plates Panel
+![KlipperScreen Build Plates Panel](docs/images/klipperscreen-panel.jpg)
+
+---
+
+## Attribution & Credits
+
+This project builds on ideas from the Klipper and Voron community:
+
+- **Original Build Sheet Manager Concept:** Inspired by **garethky's** pioneering [Build Sheet Manager & Adjust Live Z](https://klipper.discourse.group/t/build-sheet-manager-adjust-live-z/4013) (`garethky/klipper-voron2.4-config`) and community derivatives such as [Basdiani/Buildplatemanager](https://github.com/Basdiani/Buildplatemanager).
+- **Ecosystem Projects:** Built for [Klipper](https://github.com/Klipper3d/klipper) / [Kalico](https://github.com/KalicoCrew/kalico), [Mainsail](https://github.com/mainsail-crew/mainsail), [KlipperScreen](https://github.com/KlipperScreen/KlipperScreen) (using its official `addons/` loader), and [Cartographer3D](https://cartographer3d.com/) / Beacon / Voron Tap touch probes.
+
+### What Has Been Changed & Improved in This Version
+
+| Area | Original Community Macros | This Version |
+|---|---|---|
+| **Pre-Print Plate Confirmation** | Passive — relies on remembering to swap the active sheet before starting a print | **Interactive pre-print modal** (`action:prompt_*`) pauses `PRINT_START` while the bed pre-heats and asks you to confirm the installed plate across Mainsail, KlipperScreen, and Mobileraker |
+| **Filament & Bed-Temp Safety** | Not checked | **Automatic material & max-bed-temp validation**: normalizes slicer filament names (`PLA+`, `PETG-CF`, `ABS-GF`, `PAHT-CF`, `TPU 95A`, etc.) and flags **Caution** (e.g. PETG/TPU on Smooth PEI needing glue stick) or **Incompatible** (e.g. ABS at `110°C` on an `85°C` PEO/PEK plate) with Swap / Override / Cancel actions |
+| **KlipperScreen UI** | Relies on raw macros or static `[menu]` entries | **Native GTK `Build Plates` panel add-on** (`addons/build_plates.py`) that dynamically reads your plate registry and `saved_variables`, shows Active Plate / Saved Z / Live Z, and provides Mainsail-style `0.005 / 0.01 / 0.025 / 0.05 mm` Z nudge buttons + one-tap **Save Live Z** — without modifying any KlipperScreen core files |
+| **KlipperScreen Fine Tuning** | Stock KlipperScreen only allows 2 Z-babystep intervals (`0.01`, `0.05`) | **Optional `fine_tune_z.py` add-on** expands Fine Tuning to **4 Mainsail-style intervals** (`0.005`, `0.01`, `0.025`, `0.05 mm`) and adds a one-tap **Save to Plate** button right next to `Z+` / `Z-` |
+| **Mainsail Integration** | Macros mixed into the general Macros list | **Dedicated `Build Plates` dashboard card** (`scripts/setup-mainsail-panel.py`) with the 4 build plate macros hidden from your general Macros panel |
+| **Touch / Tap Probe Safety** | Defaults uncalibrated sheets to `0.000 mm` | **Safe `+0.050 mm` default** for any uncalibrated plate so new sheets start slightly high (babystep *down* instead of dragging the nozzle), plus documented Cartographer/Beacon sign conversion |
+| **Pause / Cancel Safety** | Standard `RESUME` / `CANCEL_PRINT` | **Guarded `RESUME` and `CANCEL_PRINT`**: pressing Resume before picking a plate re-opens the picker; pressing Cancel before picking a plate aborts cleanly without running `PRINT_END` on unhomed axes |
+| **Restart-Free Persistence** | Uses `[save_variables]` | Persists `active_plate` and `plate_offset_<key>` in `saved_variables.cfg` — **no Klipper restart required** when updating offsets |
+
+---
+
+## How It Works
+
+```mermaid
+flowchart LR
+    A["Slicer Start G-Code<br/>(BED, EXTRUDER, FILAMENT)"] --> B["PRINT_START<br/>M140 heats bed + PAUSE_BASE"]
+    B --> C["Interactive Plate Picker<br/>(Mainsail / KlipperScreen)"]
+    C --> D{"Compatible &<br/>Bed <= Max Temp?"}
+    D -- "Caution / Incompatible" --> E["Warning Modal<br/>Swap / Override / Cancel"]
+    E -- "Swap" --> C
+    E -- "Override" --> F
+    D -- "OK" --> F["_PLATE_CONFIRM<br/>Saves active_plate"]
+    F --> G["_PRINT_START_CONTINUE<br/>QGL + Bed Mesh + Touch Home"]
+    G --> H["SET_GCODE_OFFSET Z=plate_offset<br/>+ RESUME_BASE"]
+    H --> I["Print + Live Babystepping"]
+    I --> J["SAVE_PLATE_OFFSET<br/>saved_variables.cfg"]
+```
+
+### Repository Layout
+
+```text
+klipper-build-plate-manager/
+├── config/
+│   └── build_plates.cfg                # Core Klipper macros & plate registry
+├── klipperscreen/
+│   ├── KlipperScreen.conf.example      # Menu entries & hidden macro list
+│   └── addons/
+│       ├── build_plates.py             # Native KlipperScreen Build Plates panel
+│       └── fine_tune_z.py              # Optional 4-step Fine Tuning Z + Save to Plate
+├── examples/
+│   ├── printer_cfg_snippet.cfg         # Required [include], [save_variables], [respond]
+│   ├── print_start_snippet.cfg         # PRINT_START + _PRINT_START_CONTINUE pattern
+│   └── pause_resume_snippet.cfg        # Guarded RESUME & CANCEL_PRINT macros
+├── scripts/
+│   └── setup-mainsail-panel.py         # Automated Mainsail dashboard panel setup
+├── docs/images/                        # UI mockups & workflow diagram
+└── install.sh                          # Safe installer script for Raspberry Pi / Klipper host
+```
+
+---
+
+## Installation on Another Voron / Klipper Printer
+
+### Prerequisites
+- **Klipper** or **Kalico** with `[save_variables]` and `[respond]` enabled
+- **Mainsail** (v2.10+) and/or **KlipperScreen** (recent version with `enable_addons` support)
+- `mainsail.cfg` (or `fluidd.cfg`) loaded so `PAUSE_BASE`, `RESUME_BASE`, and `CANCEL_PRINT_BASE` exist
+
+---
+
+### Option A — Quick Install Script (Recommended)
+
+SSH into your printer host (e.g. Raspberry Pi) and run:
+
+```bash
+cd ~
+git clone https://github.com/PowahSerg/klipper-build-plate-manager.git
+cd klipper-build-plate-manager
+chmod +x install.sh
+./install.sh
+```
+
+The installer safely:
+1. Copies `config/build_plates.cfg` to `~/printer_data/config/macros/build_plates.cfg` (backing up any existing file).
+2. Installs `build_plates.py` (and optionally `fine_tune_z.py`) into `~/KlipperScreen/addons/` (gitignored by KlipperScreen so it survives updates).
+3. Optionally runs `scripts/setup-mainsail-panel.py` to create the dedicated **Build Plates** dashboard card in Mainsail.
+
+Then complete **Steps 2–6** below to wire up your `printer.cfg`, `PRINT_START`, `PAUSE`/`RESUME`/`CANCEL_PRINT`, slicer, and `KlipperScreen.conf`.
+
+---
+
+### Option B — Manual Installation (Step by Step)
+
+#### Step 1: Copy `build_plates.cfg`
+Copy [`config/build_plates.cfg`](config/build_plates.cfg) into `~/printer_data/config/macros/build_plates.cfg`.
+
+#### Step 2: Update `printer.cfg`
+Add the following to `~/printer_data/config/printer.cfg` (see [`examples/printer_cfg_snippet.cfg`](examples/printer_cfg_snippet.cfg)):
+
+```ini
+# Load build_plates.cfg BEFORE print_start.cfg and pause_resume.cfg
+[include macros/build_plates.cfg]
+
+[save_variables]
+filename: ~/printer_data/config/saved_variables.cfg
+
+[respond]
+default_type: echo
+```
+
+*(If `[save_variables]` or `[respond]` already exist in your `printer.cfg`, keep your existing ones — do not duplicate them.)*
+
+#### Step 3: Split `PRINT_START` into `PRINT_START` + `_PRINT_START_CONTINUE`
+See [`examples/print_start_snippet.cfg`](examples/print_start_snippet.cfg) for the full template.
+
+1. `PRINT_START` captures `BED`, `EXTRUDER`, `CHAMBER`, and `FILAMENT`, starts bed heating (`M140`), sets `awaiting_plate = True`, pauses the virtual SD card with `PAUSE_BASE`, and calls `_PLATE_PROMPT_SHOW`.
+2. `_PRINT_START_CONTINUE` runs your normal homing, heatsoak, `QUAD_GANTRY_LEVEL` (or `Z_TILT_ADJUST`), `BED_MESH_CALIBRATE`, and final Z0 homing (`CARTOGRAPHER_TOUCH_HOME` / Beacon Contact / Voron Tap).
+3. Right after your final Z0 homing (and before purging), apply the plate's offset:
+
+```gcode
+SET_GCODE_OFFSET Z={plate_offset} MOVE=0
+RESPOND MSG='{"📏 Applied %s Z offset: %+.4fmm" % (plate_name, plate_offset)}'
+```
+
+#### Step 4: Guard `RESUME` and `CANCEL_PRINT`
+Add the `awaiting_plate` checks from [`examples/pause_resume_snippet.cfg`](examples/pause_resume_snippet.cfg) to your `RESUME` and `CANCEL_PRINT` macros:
+- **`RESUME`:** If `awaiting_plate` is `True`, re-opens `_PLATE_PROMPT_SHOW` instead of resuming without a confirmed plate.
+- **`CANCEL_PRINT`:** If `awaiting_plate` is `True`, closes the modal (`action:prompt_end`), turns off heaters, and calls `CANCEL_PRINT_BASE` cleanly without running `PRINT_END` (avoiding moves on unhomed axes).
+
+#### Step 5: Update Slicer Machine Start G-Code
+Make sure your slicer passes `FILAMENT` to `PRINT_START`:
+
+- **OrcaSlicer / Bambu Studio:**
+  ```gcode
+  M104 S0
+  M140 S[bed_temperature_initial_layer_single]
+  M141 S0
+  PRINT_START EXTRUDER=[nozzle_temperature_initial_layer] BED=[bed_temperature_initial_layer_single] CHAMBER=[chamber_temperature] CHAMBER_MINIMAL=[chamber_minimal_temperature] FILAMENT=[filament_type]
+  ```
+- **PrusaSlicer / SuperSlicer:**
+  ```gcode
+  M104 S0
+  M140 S[first_layer_bed_temperature]
+  PRINT_START EXTRUDER=[first_layer_temperature] BED=[first_layer_bed_temperature] CHAMBER=[chamber_temperature] FILAMENT=[filament_type]
+  ```
+
+#### Step 6: Set Up Mainsail Dedicated Dashboard Panel
+Run the included zero-dependency helper script against your printer's Moonraker URL:
+
+```bash
+python3 scripts/setup-mainsail-panel.py --moonraker http://127.0.0.1:7125
+```
+
+Or configure it manually in Mainsail:
+1. Go to **Settings → Macros → Management** and switch Mode to **Expert**.
+2. Create a group named **`Build Plates`** (color: `primary`) and add: `SELECT_PLATE`, `SAVE_PLATE_OFFSET`, `SET_PLATE_OFFSET`, `LIST_PLATES`.
+3. Put your remaining everyday macros in a separate **`Macros`** group (excluding those 4 macros).
+4. Under **Settings → Dashboard**, place **Build Plates** where you want it.
+
+#### Step 7: Set Up KlipperScreen Native Panel & Optional 4-Step Z Fine Tuning
+1. Copy [`klipperscreen/addons/build_plates.py`](klipperscreen/addons/build_plates.py) (and optionally [`klipperscreen/addons/fine_tune_z.py`](klipperscreen/addons/fine_tune_z.py)) into `~/KlipperScreen/addons/`.
+2. Enable add-ons in KlipperScreen: **Settings → Enable Add-ons** (sets `enable_addons = True` in `KlipperScreen.conf`).
+3. Add the menu entries from [`klipperscreen/KlipperScreen.conf.example`](klipperscreen/KlipperScreen.conf.example) **above** the `#~# --- Do not edit below this line ---` marker in `~/printer_data/config/KlipperScreen.conf`:
+   ```ini
+   [menu __main build_plates]
+   name: Build Plates
+   icon: bed-level
+   panel: build_plates
+
+   [menu __print build_plates]
+   name: Build Plates
+   icon: bed-level
+   panel: build_plates
+   ```
+4. Hide the 4 raw macros under `[displayed_macros Printer]` in `KlipperScreen.conf`:
+   ```ini
+   #~# select_plate = False
+   #~# save_plate_offset = False
+   #~# set_plate_offset = False
+   #~# list_plates = False
+   ```
+5. Restart **Klipper** and **KlipperScreen**.
+
+---
+
+## Customizing Your Build Plates
+
+Edit `variable_plates` and `variable_plate_order` at the top of `build_plates.cfg`:
+
+```ini
+variable_plates: {
+    'textured_pei': {
+        'name': 'Textured PEI',
+        'max_bed_temp': 120,
+        'compatible': ['PLA', 'PETG', 'ABS', 'ASA', 'TPU', 'PC', 'PA'],
+        'caution': {},
+    },
+    'smooth_pei': {
+        'name': 'Smooth PEI',
+        'max_bed_temp': 120,
+        'compatible': ['PLA', 'ABS', 'ASA'],
+        'caution': {
+            'PETG': 'PETG can bond permanently to Smooth PEI — apply glue stick/release agent first.',
+            'TPU': 'TPU can tear Smooth PEI — apply glue stick/release agent first.',
+        },
+    },
+    'peo_pey': {
+        'name': 'PEO/PEY Carbon',
+        'max_bed_temp': 85,
+        'compatible': ['PLA', 'PETG', 'TPU'],
+        'caution': {},
+    },
+}
+variable_plate_order: ['textured_pei', 'smooth_pei', 'peo_pey']
+```
+
+Both the pre-print prompt and the KlipperScreen **Build Plates** panel read `variable_plates` and `variable_plate_order` dynamically — no Python edits needed when you add or rename plates.
+
+---
+
+## Migrating an Existing Probe Z-Offset (Cartographer Touch / Beacon / Tap)
+
+For clean per-plate swapping, your base probe offset should be `0.0` (so all per-plate squish lives in `saved_variables.cfg`):
+
+1. **Important Sign Check (Cartographer Touch):**
+   In Cartographer's `touch_mode.py`, `contact_z = trigger_pos - model.z_offset`. That means a Cartographer `touch_model` `z_offset = -0.05` raises the nozzle `+0.05 mm` above physical touch.
+   - When setting `[cartographer touch_model default]` `z_offset = 0.0`, save **`+0.050`** to your current plate (`SET_PLATE_OFFSET PLATE=textured_pei OFFSET=0.05`) to keep the exact same physical nozzle height.
+2. **Uncalibrated Plates Default to `+0.050 mm`:**
+   Any plate without a saved offset defaults to `+0.050 mm` so the first print on a new sheet starts slightly high rather than scraping the surface.
+3. **Calibrating a New Sheet:**
+   - Start a first-layer test print and select the new sheet in the prompt.
+   - Babystep down in Mainsail or KlipperScreen (**Fine Tuning** with `0.005 / 0.01 / 0.025 / 0.05 mm` steps) until the first layer is dialed in.
+   - Tap **Save to Plate** (or run `SAVE_PLATE_OFFSET`) — saved immediately with no restart required!
+
+---
+
+## User Macros Reference
+
+| Macro | Purpose |
+|---|---|
+| `SELECT_PLATE` | Opens the interactive plate picker anytime while idle |
+| `SAVE_PLATE_OFFSET [PLATE=<key>]` | Saves the current live `homing_origin.z` (including babystepping) to the active (or specified) plate |
+| `SET_PLATE_OFFSET PLATE=<key> OFFSET=<mm>` | Manually sets a plate's saved Z-offset (e.g. `SET_PLATE_OFFSET PLATE=smooth_pei OFFSET=0.035`) |
+| `LIST_PLATES` | Prints all configured plates, active marker, saved Z-offsets, max bed temps, and compatible filaments to the console |
+
+---
+
+## License
+
+MIT License — see [`LICENSE`](LICENSE).
