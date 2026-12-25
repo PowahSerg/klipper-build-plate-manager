@@ -69,24 +69,6 @@ def decode_warped_strip(warped_gray: np.ndarray) -> Optional[int]:
     if w < 100 or h < 12:
         return None
 
-    # Sample the middle 40% vertically (inside the 5 mm pattern band)
-    y0 = int(h * 0.30)
-    y1 = int(h * 0.70)
-    if y1 <= y0:
-        return None
-
-    # Map mm coordinates to pixels (margin_x = 2/54, slot_w = 5/54)
-    slot_means = []
-    for i in range(10):
-        # Sample center 50% of each 5 mm slot horizontally to avoid edge blur
-        x_start_mm = 2.0 + i * 5.0 + 1.25
-        x_end_mm = 2.0 + i * 5.0 + 3.75
-        x0 = max(0, int(w * (x_start_mm / 54.0)))
-        x1 = min(w, int(w * (x_end_mm / 54.0)))
-        if x1 <= x0:
-            return None
-        slot_means.append(float(np.mean(warped_gray[y0:y1, x0:x1])))
-
     def try_orientation(means: list) -> Optional[int]:
         # Anchors: slots 0, 1, 9 must be dark (black); spacers: slots 2, 8 must be bright (white)
         black_ref = (means[0] + means[1] + means[9]) / 3.0
@@ -117,11 +99,72 @@ def decode_warped_strip(warped_gray: np.ndarray) -> Optional[int]:
             return None
         return tag_id
 
-    # Try normal orientation first, then 180-degree flipped orientation
-    result = try_orientation(slot_means)
-    if result is not None:
-        return result
-    return try_orientation(list(reversed(slot_means)))
+    def decode_fixed(band_gray: np.ndarray) -> Optional[int]:
+        # Fast path: exact 2 mm margins on 54 mm strip
+        bw = band_gray.shape[1]
+        slot_means = []
+        for i in range(10):
+            x0 = max(0, int(bw * ((2.0 + i * 5.0 + 1.25) / 54.0)))
+            x1 = min(bw, int(bw * ((2.0 + i * 5.0 + 3.75) / 54.0)))
+            if x1 <= x0:
+                return None
+            slot_means.append(float(np.mean(band_gray[:, x0:x1])))
+        return try_orientation(slot_means) or try_orientation(list(reversed(slot_means)))
+
+    def decode_auto_span(band_gray: np.ndarray) -> Optional[int]:
+        # Robust fallback: locate actual leftmost & rightmost printed black anchor blocks
+        # (immune to extra white margins, scissor-cut tolerances, and merged clip reflections)
+        bw = band_gray.shape[1]
+        margin = max(6, int(bw * 0.03))
+        col = np.mean(band_gray, axis=0)
+        inner = col[margin : bw - margin]
+        if inner.size < 20:
+            return None
+        lo, hi = float(np.min(inner)), float(np.max(inner))
+        if (hi - lo) < 35.0:
+            return None
+        mid = (lo + hi) / 2.0
+        is_dark = col < mid
+        runs = []
+        in_run = False
+        start = 0
+        for x in range(margin, bw - margin):
+            if is_dark[x] and not in_run:
+                start = x
+                in_run = True
+            elif not is_dark[x] and in_run:
+                if (x - start) >= 6:
+                    runs.append((start, x - 1))
+                in_run = False
+        if in_run and ((bw - margin) - start) >= 6:
+            runs.append((start, bw - margin - 1))
+        if len(runs) < 2:
+            return None
+        x_min, x_max = runs[0][0], runs[-1][1]
+        span = x_max - x_min + 1
+        if span < 50:
+            return None
+        slot_w = span / 10.0
+        slot_means = []
+        for i in range(10):
+            x0 = int(x_min + (i + 0.25) * slot_w)
+            x1 = max(x0 + 1, int(x_min + (i + 0.75) * slot_w))
+            slot_means.append(float(np.mean(band_gray[:, x0:x1])))
+        return try_orientation(slot_means) or try_orientation(list(reversed(slot_means)))
+
+    # Try center band first, then lower/upper bands in case a clip lip or reflection merged vertically
+    for frac0, frac1 in ((0.30, 0.70), (0.55, 0.85), (0.15, 0.45)):
+        y0, y1 = int(h * frac0), int(h * frac1)
+        if y1 <= y0:
+            continue
+        band = warped_gray[y0:y1, :]
+        res = decode_fixed(band)
+        if res is not None:
+            return res
+        res = decode_auto_span(band)
+        if res is not None:
+            return res
+    return None
 
 
 def detect_tag_in_frame(
@@ -169,8 +212,8 @@ def detect_tag_in_frame(
             short_side = min(rw, rh)
             aspect = long_side / short_side
 
-            # True strip is 54/8 = 6.75; allow generous perspective distortion (3.2 .. 12.0)
-            if not (3.2 <= aspect <= 12.0):
+            # True strip is 54/8 = 6.75; allow generous perspective distortion or merged clip lip (2.5 .. 12.0)
+            if not (2.5 <= aspect <= 12.0):
                 continue
 
             box = cv2.boxPoints(rect)
