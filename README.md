@@ -31,6 +31,7 @@ Mostly to **protect me from myself**.
 - [Installation on Another Voron / Klipper Printer](#installation-on-another-voron--klipper-printer)
 - [Probe-Specific Setup (Cartographer, Beacon, Voron Tap & Dockable Probes)](#probe-specific-setup-cartographer-beacon-voron-tap--dockable-probes)
 - [Customizing Your Build Plates](#customizing-your-build-plates)
+- [Z-Offset Modes (3 Options — One Variable)](#z-offset-modes-3-options--one-variable)
 - [CryoGrip & Cool Plate Automatic Bed Temp Offsets](#cryogrip--cool-plate-automatic-bed-temp-offsets)
 - [Migrating an Existing Probe Z-Offset](#migrating-an-existing-probe-z-offset-cartographer-touch--beacon--tap)
 - [User Macros Reference](#user-macros-reference)
@@ -65,13 +66,14 @@ This project builds on ideas from the Klipper and Voron community:
 |---|---|---|
 | **Pre-Print Plate Confirmation** | Passive — relies on remembering to swap the active sheet before starting a print | **Interactive pre-print modal** (`action:prompt_*`) pauses `PRINT_START` while the bed pre-heats and asks you to confirm the installed plate across Mainsail, KlipperScreen, and Mobileraker |
 | **Filament & Bed-Temp Safety** | Not checked | **Automatic material & max-bed-temp validation**: normalizes slicer filament names (`PLA+`, `PETG-CF`, `ABS-GF`, `PAHT-CF`, `TPU 95A`, etc.) and flags **Caution** (e.g. PETG/TPU on Smooth PEI needing glue stick) or **Incompatible** (e.g. ABS at `110°C` on an `85°C` PEO/PEK plate) with Swap / Override / Cancel actions |
+| **3 Z-Offset Modes (1 Variable)** | Only one Z-offset per plate | Switch between **`'plate_only'`** *(default)*, **`'blanket'`** (one shared filament offset across all plates), or **`'per_plate'`** (unique filament offset per plate) by changing one value (`variable_offset_mode`) — with **zero extra Mainsail macro buttons** |
 | **CryoGrip / Cool Plate Temp Offsets** | Requires separate slicer filament profiles or re-slicing | **Optional per-filament `bed_temp_offset`** (e.g. `{'PLA': -20, 'PETG': -20}`): automatically shifts the bed target before `max_bed_temp` validation and `M140`/`M190` so the same PEI-sliced G-code runs cool on CryoGrip plates |
 | **KlipperScreen UI** | Relies on raw macros or static `[menu]` entries | **Native GTK `Build Plates` panel add-on** (`addons/build_plates.py`) that dynamically reads your plate registry and `saved_variables`, shows Active Plate / Saved Z / Live Z, and provides Mainsail-style `0.005 / 0.01 / 0.025 / 0.05 mm` Z nudge buttons + one-tap **Save Live Z** — without modifying any KlipperScreen core files |
 | **KlipperScreen Fine Tuning** | Stock KlipperScreen only allows 2 Z-babystep intervals (`0.01`, `0.05`) | **Optional `fine_tune_z.py` add-on** expands Fine Tuning to **4 Mainsail-style intervals** (`0.005`, `0.01`, `0.025`, `0.05 mm`) and adds a one-tap **Save to Plate** button right next to `Z+` / `Z-` |
 | **Mainsail Integration** | Macros mixed into the general Macros list | **Dedicated `Build Plates` dashboard card** (`scripts/setup-mainsail-panel.py`) with the 4 build plate macros hidden from your general Macros panel |
 | **Touch / Tap Probe Safety** | Defaults uncalibrated sheets to `0.000 mm` | **Automatic `SET_GCODE_OFFSET Z=0` safety reset** before homing and before applying the plate offset, **safe `+0.050 mm` default** for any uncalibrated plate (babystep *down* instead of scraping the nozzle), plus documented Cartographer/Beacon sign conversion |
 | **Pause / Cancel Safety** | Standard `RESUME` / `CANCEL_PRINT` | **Guarded `RESUME` and `CANCEL_PRINT`**: pressing Resume before picking a plate re-opens the picker; pressing Cancel before picking a plate aborts cleanly without running `PRINT_END` on unhomed axes |
-| **Restart-Free Persistence** | Uses `[save_variables]` | Persists `active_plate` and `plate_offset_<key>` in `saved_variables.cfg` — **no Klipper restart required** when updating offsets |
+| **Restart-Free Persistence** | Uses `[save_variables]` | Persists `active_plate`, `plate_offset_<key>`, and filament Z-offsets in `saved_variables.cfg` — **no Klipper restart required** when updating offsets |
 
 ---
 
@@ -85,9 +87,9 @@ flowchart LR
     D -- "Caution / Incompatible" --> E["Warning Modal<br/>Swap / Override / Cancel"]
     E -- "Swap" --> C
     E -- "Override" --> F
-    D -- "OK" --> F["_PLATE_CONFIRM<br/>Saves plate + Bed Offset + Z=0"]
+    D -- "OK" --> F["_PLATE_CONFIRM<br/>Saves plate + CLEAR_PAUSE + M24<br/>(UI switches to Printing)"]
     F --> G["_PRINT_START_CONTINUE<br/>QGL + Bed Mesh + Touch Home"]
-    G --> H["SET_GCODE_OFFSET Z=0<br/>then Z=plate_offset + RESUME_BASE"]
+    G --> H["SET_GCODE_OFFSET Z=0<br/>then Z=plate_offset + Purge"]
     H --> I["Print + Live Babystepping"]
     I --> J["SAVE_PLATE_OFFSET<br/>saved_variables.cfg"]
 ```
@@ -391,6 +393,47 @@ variable_plate_order: ['textured_pei', 'smooth_pei', 'cryogrip_frostbite', 'cryo
 
 ---
 
+## Z-Offset Modes (3 Options — One Variable)
+
+Switch between all **3 Z-offset modes** by changing **one single value** (`variable_offset_mode`) near the top of `[gcode_macro _BUILD_PLATES]` in `build_plates.cfg`:
+
+```ini
+# Change this ONE value to switch between the 3 modes:
+#   'plate_only' (DEFAULT) | 'blanket' | 'per_plate'
+variable_offset_mode: 'plate_only'
+```
+
+### Quick Comparison of the 3 Modes
+
+| Mode | What Z-Offset Is Applied? | Best For | Example |
+|---|---|---|---|
+| **`'plate_only'`** *(Default)* | `plate_offset` only | Most users — simplest setup, one Z-offset per build plate | Textured PEI is always `+0.050 mm` for every filament |
+| **`'blanket'`** | `plate_offset + filament_offset[family]` | Wanting one shared nudge for a filament across **all** plates | PETG always adds `+0.020 mm` on Textured PEI, Smooth PEI, and PEO |
+| **`'per_plate'`** | `plate_offset + plate_filament_offset[plate][family]` | Wanting a different filament nudge on **each** build plate | PETG adds `+0.020 mm` on Textured PEI, but `+0.040 mm` on Smooth PEI with glue stick |
+
+> **Zero Mainsail Clutter:** All 3 modes use the **exact same 4 macros** (`SELECT_PLATE`, `SAVE_PLATE_OFFSET`, `SET_PLATE_OFFSET`, `LIST_PLATES`). There are no extra filament macro buttons cluttering Mainsail in `plate_only` mode — filament offsets are simply optional `FILAMENT=` parameters on `SET_PLATE_OFFSET` and `SAVE_PLATE_OFFSET`.
+
+### How to Set & Save Offsets in Each Mode
+
+- **In `'plate_only'` mode (default):**
+  - Dial in a plate once, then tap **Save Live Z** or run `SAVE_PLATE_OFFSET` (or set manually with `SET_PLATE_OFFSET PLATE=textured_pei OFFSET=0.05`).
+- **In `'blanket'` mode:**
+  - Set defaults in `variable_filament_offsets` in `build_plates.cfg`, or update live with no restart:
+    ```gcode
+    SET_PLATE_OFFSET FILAMENT=PETG OFFSET=0.02
+    SET_PLATE_OFFSET FILAMENT=TPU OFFSET=0.03
+    ```
+  - Or babystep during a print and run `SAVE_PLATE_OFFSET FILAMENT=1` to save the live difference (`live Z - base plate Z`) as the blanket offset for the current filament.
+- **In `'per_plate'` mode:**
+  - Optionally set defaults inside any plate entry in `variable_plates` (`'filament_z_offset': {'PETG': 0.04}`), or update live with no restart:
+    ```gcode
+    SET_PLATE_OFFSET PLATE=smooth_pei FILAMENT=PETG OFFSET=0.04
+    ```
+  - Or babystep during a print and run `SAVE_PLATE_OFFSET FILAMENT=1` to save the live difference for that specific plate + filament.
+- **No double-counting:** When a filament offset is active during a print, `SAVE_PLATE_OFFSET` (without `FILAMENT=`) automatically subtracts the active filament offset before saving the plate's base Z-offset.
+
+---
+
 ## CryoGrip & Cool Plate Automatic Bed Temp Offsets
 
 > [!WARNING]
@@ -429,9 +472,9 @@ For **Cartographer Touch** and **Beacon Contact**, your base touch offset should
 | Macro | Purpose |
 |---|---|
 | `SELECT_PLATE` | Opens the interactive plate picker anytime while idle |
-| `SAVE_PLATE_OFFSET [PLATE=<key>]` | Saves the current live `homing_origin.z` (including babystepping) to the active (or specified) plate |
-| `SET_PLATE_OFFSET PLATE=<key> OFFSET=<mm>` | Manually sets a plate's saved Z-offset (e.g. `SET_PLATE_OFFSET PLATE=smooth_pei OFFSET=0.035`) |
-| `LIST_PLATES` | Prints all configured plates, active marker, saved Z-offsets, max bed temps, and compatible filaments to the console |
+| `SAVE_PLATE_OFFSET [PLATE=<key>] [FILAMENT=1\|<type>]` | Saves the current live `homing_origin.z` to the active plate (or add `FILAMENT=1` to save the live delta to the current filament in `'blanket'`/`'per_plate'` mode) |
+| `SET_PLATE_OFFSET OFFSET=<mm> [PLATE=<key>] [FILAMENT=<type>]` | Manually sets a plate's base Z-offset (e.g. `SET_PLATE_OFFSET PLATE=smooth_pei OFFSET=0.035`) or a filament Z-offset (e.g. `SET_PLATE_OFFSET FILAMENT=PETG OFFSET=0.02`) |
+| `LIST_PLATES` | Prints the active Z-offset mode, all configured plates, saved Z-offsets, max bed temps, and compatible filaments to the console |
 
 ---
 
