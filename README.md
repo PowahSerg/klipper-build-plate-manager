@@ -86,9 +86,9 @@ flowchart LR
     D -- "Caution / Incompatible" --> E["Warning Modal<br/>Swap / Override / Cancel"]
     E -- "Swap" --> C
     E -- "Override" --> F
-    D -- "OK" --> F["_PLATE_CONFIRM<br/>Saves plate + Bed Offset + Z=0"]
+    D -- "OK" --> F["_PLATE_CONFIRM<br/>Saves plate + CLEAR_PAUSE + M24<br/>(UI switches to Printing)"]
     F --> G["_PRINT_START_CONTINUE<br/>QGL + Bed Mesh + Touch Home"]
-    G --> H["SET_GCODE_OFFSET Z=0<br/>then Z=plate_offset + RESUME_BASE"]
+    G --> H["SET_GCODE_OFFSET Z=0<br/>then Z=plate_offset + Purge"]
     H --> I["Print + Live Babystepping"]
     I --> J["SAVE_PLATE_OFFSET<br/>saved_variables.cfg"]
 ```
