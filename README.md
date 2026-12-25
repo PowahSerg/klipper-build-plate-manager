@@ -57,7 +57,7 @@ Mostly to **protect me from myself**.
 This project builds on ideas from the Klipper and Voron community:
 
 - **Original Build Sheet Manager Concept:** Inspired by **garethky's** pioneering [Build Sheet Manager & Adjust Live Z](https://klipper.discourse.group/t/build-sheet-manager-adjust-live-z/4013) (`garethky/klipper-voron2.4-config`) and community derivatives such as [Basdiani/Buildplatemanager](https://github.com/Basdiani/Buildplatemanager).
-- **Experimental Automatic Plate Recognition:** Blame **@shorty_au** for making me do this — see [`vision/README.md`](vision/README.md) for the slim 3D-printed binary block strip (`54 × 8 mm`), OpenCV detector, and zero-config `"New plate label detected — which plate is this?"` registration flow.
+- **Automatic Plate Recognition (Camera Add-On):** Live-tested on a working Voron 2.4 using laser-printed paper labels covered with clear tape — blame **@shorty_au** for making me do this; see [`vision/README.md`](vision/README.md) for 5 global paper-size PDFs, `.3mf` clips, OpenCV detector, and zero-config tag registration.
 - **Ecosystem Projects:** Built for [Klipper](https://github.com/Klipper3d/klipper) / [Kalico](https://github.com/KalicoCrew/kalico), [Mainsail](https://github.com/mainsail-crew/mainsail), [KlipperScreen](https://github.com/KlipperScreen/KlipperScreen) (using its official `addons/` loader), and [Cartographer3D](https://cartographer3d.com/) / Beacon / Voron Tap touch probes.
 
 ### What Has Been Changed & Improved in This Version
@@ -467,6 +467,24 @@ For **Cartographer Touch** and **Beacon Contact**, your base touch offset should
 
 ---
 
+## Automatic Build Plate Recognition (Optional Camera Add-On)
+
+> [!TIP]
+> **Live-Tested on a Real Voron 2.4:** Verified on a working Voron 2.4 350 mm using a **laser-printed paper label with a piece of clear tape over it** on the front build-plate ear — no multi-color 3D printer required!
+
+Automatic camera-based plate recognition is **100% opt-in** (printers without a camera continue using the standard manual picker with zero extra dependencies):
+
+- **Print a label:** Ready-to-print 1:1 scale laser PDFs for **A4**, **US Letter**, **US Legal**, **JIS B5**, and **A5** live in [`vision/printable/`](vision/printable/) (plus multi-color OrcaSlicer `.3mf` clips in [`vision/models/3mf/`](vision/models/3mf/)).
+- **Enable with one command:** Run `./vision/install-auto-detect.sh` on your Klipper host — it installs OpenCV + `gcode_shell_command`, verifies your webcam snapshot URL, auto-discovers your chamber LEDs (or prompts you to enter them if none are found), and wires `PRINT_START` to `_PLATE_START_PICKER`.
+- **Toggle ON / OFF anytime (no Klipper restart required):**
+  - `AUTO_PLATE_DETECT ENABLE=0` — disables automatic camera scanning immediately (`PRINT_START` reverts to the manual plate picker).
+  - `AUTO_PLATE_DETECT ENABLE=1` — re-enables automatic scanning immediately.
+  - `AUTO_PLATE_DETECT` — prints current status (`ENABLED`, `DISABLED`, or `NOT INSTALLED`).
+  - To hard-disable/remove from Klipper, simply comment out `[include macros/auto_plate_detect.cfg]` in `printer.cfg` (`_PLATE_START_PICKER` falls back to the manual picker with zero errors).
+- **Full guide, LED customization, and label sheets:** See [`vision/README.md`](vision/README.md).
+
+---
+
 ## User Macros Reference
 
 | Macro | Purpose |
@@ -474,7 +492,10 @@ For **Cartographer Touch** and **Beacon Contact**, your base touch offset should
 | `SELECT_PLATE` | Opens the interactive plate picker anytime while idle |
 | `SAVE_PLATE_OFFSET [PLATE=<key>] [FILAMENT=1\|<type>]` | Saves the current live `homing_origin.z` to the active plate (or add `FILAMENT=1` to save the live delta to the current filament in `'blanket'`/`'per_plate'` mode) |
 | `SET_PLATE_OFFSET OFFSET=<mm> [PLATE=<key>] [FILAMENT=<type>]` | Manually sets a plate's base Z-offset (e.g. `SET_PLATE_OFFSET PLATE=smooth_pei OFFSET=0.035`) or a filament Z-offset (e.g. `SET_PLATE_OFFSET FILAMENT=PETG OFFSET=0.02`) |
-| `LIST_PLATES` | Prints the active Z-offset mode, all configured plates, saved Z-offsets, max bed temps, and compatible filaments to the console |
+| `LIST_PLATES` | Prints the active Z-offset mode, all configured plates, saved Z-offsets, bound camera tags, max bed temps, and compatible filaments |
+| `AUTO_PLATE_DETECT [ENABLE=0\|1]` | Shows status or toggles automatic camera plate recognition ON/OFF without restarting Klipper |
+| `SCAN_PLATE` | Manually triggers a webcam scan (turns on configured chamber lights, reads strip, registers or selects plate) |
+| `CLEAR_PLATE_TAG TAG_ID=<N>` | Unbinds a saved camera tag ID so the next scan prompts to register it to a new plate |
 
 ---
 

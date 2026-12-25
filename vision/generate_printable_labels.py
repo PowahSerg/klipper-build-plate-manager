@@ -6,8 +6,11 @@ Zero-dependency pure-Python generator producing ready-to-print vector sheets
 for monochrome or color laser printers:
 
   Outputs under vision/printable/:
-    - plate_labels_A4.pdf       (210 x 297 mm — AU / EU / ISO standard)
-    - plate_labels_Letter.pdf   (215.9 x 279.4 mm — US Letter)
+    - plate_labels_A4.pdf       (210 x 297 mm — ISO / EU / AU / UK / Global)
+    - plate_labels_Letter.pdf   (215.9 x 279.4 mm — US / Canada / Mexico Letter)
+    - plate_labels_Legal.pdf    (215.9 x 355.6 mm — US Legal)
+    - plate_labels_JIS_B5.pdf   (182 x 257 mm — Japan / East Asia JIS B5)
+    - plate_labels_A5.pdf       (148 x 210 mm — Compact ISO A5, 1 set)
     - plate_labels_A4.svg       (Editable vector SVG at exact mm scale)
 
 Each sheet includes:
@@ -193,48 +196,54 @@ def generate_pdf_sheet(path: Path, width_mm: float, height_mm: float, paper_labe
     pdf = SimpleVectorPDF(width_mm, height_mm)
 
     # Header
-    left_margin = 14.0
+    left_margin = 10.0 if width_mm < 190.0 else 14.0
+    title_sz = 9.0 if width_mm < 170.0 else (10.0 if width_mm < 195.0 else 11.0)
+    sub_sz = 6.2 if width_mm < 170.0 else 7.5
     pdf.text(
         left_margin,
-        13.5,
-        f"Klipper Build Plate Manager - Laser-Printable Binary Strip Labels ({paper_label} - 1:1 Scale)",
-        size_pt=11.0,
+        12.5 if height_mm < 230.0 else 13.5,
+        f"Klipper Build Plate Manager - Binary Strip Labels ({paper_label} - 1:1 Scale)",
+        size_pt=title_sz,
         bold=True,
     )
     pdf.text(
         left_margin,
-        18.2,
-        "PRINT AT 100% / ACTUAL SIZE (disable Fit to Page). Cut along outer crop marks to preserve the 2.0mm / 1.5mm white border.",
-        size_pt=7.5,
+        16.8 if height_mm < 230.0 else 18.2,
+        "PRINT AT 100% / ACTUAL SIZE (disable Fit to Page). Cut along outer crop marks.",
+        size_pt=sub_sz,
         gray=0.25,
     )
 
     # 100 mm Calibration Ruler
     ruler_x = left_margin
-    ruler_y = 22.5
+    ruler_y = 20.5 if height_mm < 230.0 else 22.5
     pdf.line(ruler_x, ruler_y, ruler_x + 100.0, ruler_y, gray=0.0, line_w_mm=0.25)
     for mm in range(0, 101, 5):
-        tick_h = 3.2 if mm % 10 == 0 else 1.8
+        tick_h = 3.0 if mm % 10 == 0 else 1.6
         pdf.line(ruler_x + mm, ruler_y, ruler_x + mm, ruler_y + tick_h, gray=0.0, line_w_mm=0.2)
         if mm % 20 == 0:
-            pdf.text(ruler_x + mm - (1.0 if mm > 0 else 0.0), ruler_y + 6.0, f"{mm}", size_pt=6.5, gray=0.2)
-    pdf.text(ruler_x + 103.0, ruler_y + 2.5, "100 mm scale check (verify with ruler)", size_pt=7.0, bold=True, gray=0.2)
+            pdf.text(ruler_x + mm - (1.0 if mm > 0 else 0.0), ruler_y + 5.6, f"{mm}", size_pt=6.2, gray=0.2)
+    ruler_lbl_x = ruler_x + (102.0 if width_mm >= 170.0 else 72.0)
+    ruler_lbl_y = ruler_y + (2.4 if width_mm >= 170.0 else 8.8)
+    pdf.text(ruler_lbl_x, ruler_lbl_y, "100 mm scale check", size_pt=6.8, bold=True, gray=0.2)
 
-    # 2 columns x 15 rows (2 copies of Tag #01 .. Tag #15)
-    # Center the two columns cleanly on the page
-    col_block_w = 78.0  # label text + crop marks + 54 mm strip
-    col_gap = 12.0
-    total_grid_w = 2 * col_block_w + col_gap
+    # Adapt columns & row pitch to page size (2 columns on >=175mm wide, 1 column on compact A5)
+    num_cols = 2 if width_mm >= 175.0 else 1
+    col_block_w = 74.0 if width_mm < 195.0 else 78.0
+    col_gap = 6.0 if width_mm < 195.0 else 12.0
+    total_grid_w = num_cols * col_block_w + (num_cols - 1) * col_gap
     grid_x0 = (width_mm - total_grid_w) / 2.0
 
-    start_y = 37.5
-    row_pitch = 14.3 if height_mm >= 290.0 else 13.3  # A4 vs US Letter
+    start_y = 33.5 if height_mm < 230.0 else 37.5
+    footer_reserve = 17.5 if height_mm < 230.0 else 22.0
+    avail_h = height_mm - start_y - footer_reserve
+    row_pitch = min(14.5, max(10.0, avail_h / 15.0))
 
-    for col in range(2):
+    for col in range(num_cols):
         col_x = grid_x0 + col * (col_block_w + col_gap)
-        strip_x = col_x + 18.0
+        strip_x = col_x + (16.5 if width_mm < 195.0 else 18.0)
         copy_label = "Set A" if col == 0 else "Set B (Spare / Bottom)"
-        pdf.text(strip_x, start_y - 5.2, copy_label, size_pt=7.5, bold=True, gray=0.3)
+        pdf.text(strip_x, start_y - 4.2, copy_label, size_pt=7.2, bold=True, gray=0.3)
 
         for row_idx, tag_id in enumerate(range(1, 16)):
             y = start_y + row_idx * row_pitch
@@ -242,8 +251,8 @@ def generate_pdf_sheet(path: Path, width_mm: float, height_mm: float, paper_labe
             bit_str = "".join(str(b) for b in slots[3:7])
 
             # Human-readable Tag ID outside the cut zone
-            pdf.text(col_x, y + 3.8, f"Tag #{tag_id:02d}", size_pt=8.0, bold=True, gray=0.1)
-            pdf.text(col_x, y + 6.9, f"({bit_str})", size_pt=6.0, gray=0.45)
+            pdf.text(col_x, y + 3.8, f"Tag #{tag_id:02d}", size_pt=7.5 if width_mm < 195.0 else 8.0, bold=True, gray=0.1)
+            pdf.text(col_x, y + 6.9, f"({bit_str})", size_pt=5.8, gray=0.45)
 
             # White strip background + very faint cut guide + external crop marks
             pdf.rect_fill(strip_x, y, STRIP_W, STRIP_H, gray=1.0)
@@ -258,15 +267,22 @@ def generate_pdf_sheet(path: Path, width_mm: float, height_mm: float, paper_labe
                     pdf.rect_fill(sx, sy, SLOT_W, SLOT_H, gray=0.0)
 
     # Footer instructions
-    footer_y = height_mm - 19.0
-    pdf.line(left_margin, footer_y - 3.5, width_mm - left_margin, footer_y - 3.5, gray=0.7, line_w_mm=0.2)
-    tips = [
-        "Media tip: Print on matte white laser polyester/vinyl sticker paper (heat-resistant to 110-120C, matte finish avoids chamber LED glare).",
-        "Alternative: Print on plain matte laser paper, cut along crop marks, and affix to the cool front build-plate tab with clear matte tape or Kapton.",
-        "Detection tip: Keep the full white border around the black blocks (54.0 x 8.0 mm) and ensure bright neutral-white chamber lighting during scan.",
-    ]
+    footer_y = height_mm - (13.5 if height_mm < 230.0 else 19.0)
+    pdf.line(left_margin, footer_y - 3.0, width_mm - left_margin, footer_y - 3.0, gray=0.7, line_w_mm=0.2)
+    tips = (
+        [
+            "Tested live on a Voron 2.4 using plain laser-printed paper covered with clear tape on the front ear.",
+            "Keep full white border around black blocks and use bright neutral-white chamber lighting during scan.",
+        ]
+        if height_mm < 230.0
+        else [
+            "Tested live on a Voron 2.4 using plain laser-printed paper with a piece of clear tape over it on the front plate ear.",
+            "Alternative: Print on matte white laser polyester/vinyl sticker paper (heat-resistant to 110-120C, low glare).",
+            "Detection tip: Keep the full white border around the black blocks (54.0 x 8.0 mm) and use bright neutral-white chamber lighting.",
+        ]
+    )
     for i, line in enumerate(tips):
-        pdf.text(left_margin, footer_y + i * 4.2, line, size_pt=7.0, gray=0.25)
+        pdf.text(left_margin, footer_y + i * 3.9, line, size_pt=6.0 if width_mm < 170.0 else 7.0, gray=0.25)
 
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(pdf.build_bytes())
@@ -369,15 +385,22 @@ def generate_svg_sheet(path: Path, width_mm: float = 210.0, height_mm: float = 2
 
 def main():
     out_dir = Path(__file__).resolve().parent / "printable"
-    a4_pdf = out_dir / "plate_labels_A4.pdf"
-    letter_pdf = out_dir / "plate_labels_Letter.pdf"
+    specs = [
+        ("plate_labels_A4.pdf", 210.0, 297.0, "A4"),
+        ("plate_labels_Letter.pdf", 215.9, 279.4, "US Letter"),
+        ("plate_labels_Legal.pdf", 215.9, 355.6, "US Legal"),
+        ("plate_labels_JIS_B5.pdf", 182.0, 257.0, "JIS B5"),
+        ("plate_labels_A5.pdf", 148.0, 210.0, "A5"),
+    ]
+    for fname, w_mm, h_mm, label in specs:
+        generate_pdf_sheet(out_dir / fname, w_mm, h_mm, label)
     a4_svg = out_dir / "plate_labels_A4.svg"
-
-    generate_pdf_sheet(a4_pdf, 210.0, 297.0, "A4")
-    generate_pdf_sheet(letter_pdf, 215.9, 279.4, "US Letter")
     generate_svg_sheet(a4_svg, 210.0, 297.0)
 
-    print(f"Generated:\n  - {a4_pdf}\n  - {letter_pdf}\n  - {a4_svg}")
+    print("Generated:")
+    for fname, _, _, _ in specs:
+        print(f"  - {out_dir / fname}")
+    print(f"  - {a4_svg}")
 
 
 if __name__ == "__main__":

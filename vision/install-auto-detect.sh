@@ -2,25 +2,29 @@
 set -euo pipefail
 
 # ============================================================================
-#  Experimental Automatic Build Plate Recognition — Automated Installer
+#  Automatic Build Plate Recognition — Automated Installer
+#  Live-tested on a Voron 2.4 with laser-printed paper labels + clear tape.
 #  Attribution: Blame @shorty_au for making me build this.
 # ============================================================================
-#  Configures everything with zero required human input:
+#  What this script does:
 #    1. Verifies printer is not currently printing or paused (via Moonraker)
 #    2. Installs OpenCV + NumPy (python3-opencv, python3-numpy)
 #    3. Installs Klipper's gcode_shell_command extension (from KIAUH or GitHub)
 #    4. Installs detect_plate.py and updates build_plates.cfg (preserving custom plates)
-#    5. Auto-detects Crowsnest webcam snapshot URL
-#    6. Generates macros/auto_plate_detect.cfg with exact host paths
-#    7. Safely wires includes into printer.cfg (preserving SAVE_CONFIG)
-#    8. Automatically replaces _PLATE_PROMPT_SHOW with SCAN_PLATE in PRINT_START
-#    9. Restarts Klipper and runs a quick live camera dry-run test
+#    5. Auto-detects & verifies Crowsnest webcam snapshot URL (prompts if not found)
+#    6. Auto-discovers chamber LEDs in Klipper config (prompts if none found)
+#    7. Generates macros/auto_plate_detect.cfg with accessible light variables
+#    8. Safely wires includes into printer.cfg (preserving SAVE_CONFIG)
+#    9. Wires PRINT_START -> _PLATE_START_PICKER (supports AUTO_PLATE_DETECT ENABLE=0/1)
+#   10. Restarts Klipper and runs a quick live camera dry-run test
 #
 #  Optional flags:
-#    --camera-url <url>   Override auto-detected Crowsnest snapshot URL
-#    --moonraker <url>    Override Moonraker URL (default: http://127.0.0.1:7125)
-#    --roi x,y,w,h        Optional crop region around front build plate ear
-#    --no-restart         Skip restarting Klipper after install
+#    --camera-url <url>     Override auto-detected Crowsnest snapshot URL
+#    --moonraker <url>      Override Moonraker URL (default: http://127.0.0.1:7125)
+#    --roi x,y,w,h          Optional crop region around front build plate ear
+#    --light "<type> <name>" Chamber light (e.g. "neopixel Daybreak", "output_pin caselight", "macro LIGHT_ON")
+#    --no-light             Disable automatic chamber light control during scanning
+#    --no-restart           Skip restarting Klipper after install
 # ============================================================================
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -34,6 +38,9 @@ KIAUH_DIR="${HOME}/kiauh"
 MOONRAKER_URL="${MOONRAKER_URL:-http://127.0.0.1:7125}"
 CAMERA_URL=""
 ROI=""
+LIGHT_TYPE=""
+LIGHT_NAME=""
+NO_LIGHT=0
 DO_RESTART=1
 STAMP="$(date +%Y%m%d_%H%M%S)"
 
@@ -42,9 +49,14 @@ while [[ $# -gt 0 ]]; do
         --camera-url) CAMERA_URL="$2"; shift 2 ;;
         --moonraker)  MOONRAKER_URL="$2"; shift 2 ;;
         --roi)        ROI="$2"; shift 2 ;;
+        --light)
+            read -r LIGHT_TYPE LIGHT_NAME <<< "$2"
+            shift 2
+            ;;
+        --no-light)   NO_LIGHT=1; LIGHT_TYPE="none"; LIGHT_NAME=""; shift ;;
         --no-restart) DO_RESTART=0; shift ;;
         -h|--help)
-            sed -n '4,24p' "$0"
+            sed -n '4,28p' "$0"
             exit 0
             ;;
         *)
@@ -54,8 +66,8 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-echo "=== Automatic Build Plate Recognition Installer (Experimental) ==="
-echo "    (Blame @shorty_au for making me build this.)"
+echo "=== Automatic Build Plate Recognition Installer ==="
+echo "    (Live-tested on Voron 2.4 | Blame @shorty_au)"
 echo ""
 
 if [ ! -d "${CONFIG_DIR}" ]; then
@@ -157,14 +169,15 @@ else
 fi
 
 # ----------------------------------------------------------------------------
-# 5. Auto-detect Crowsnest camera snapshot URL
+# 5. Auto-detect & verify Crowsnest camera snapshot URL
 # ----------------------------------------------------------------------------
 if [ -z "${CAMERA_URL}" ]; then
-    CAMERA_URL="$(python3 - <<'PY'
+    DETECTED_CAM="$(python3 - <<'PY'
 import urllib.request
 candidates = [
     "http://127.0.0.1/webcam/?action=snapshot",
     "http://127.0.0.1:8080/?action=snapshot",
+    "http://127.0.0.1:8080/snapshot",
     "http://127.0.0.1/webcam2/?action=snapshot",
     "http://127.0.0.1:8081/?action=snapshot",
 ]
@@ -177,12 +190,108 @@ for url in candidates:
                 raise SystemExit(0)
     except Exception:
         pass
-print("http://127.0.0.1/webcam/?action=snapshot")
 PY
 )"
-    echo "[OK] Camera snapshot URL: ${CAMERA_URL}"
+    if [ -n "${DETECTED_CAM}" ]; then
+        CAMERA_URL="${DETECTED_CAM}"
+        echo "[OK] Verified live camera snapshot URL: ${CAMERA_URL}"
+    else
+        echo "[WARN] No live webcam snapshot responded on standard Crowsnest URLs."
+        if [ -t 0 ]; then
+            read -r -p "       Enter your webcam snapshot URL (or press Enter to use default http://127.0.0.1/webcam/?action=snapshot): " USER_CAM
+            CAMERA_URL="${USER_CAM:-http://127.0.0.1/webcam/?action=snapshot}"
+        else
+            CAMERA_URL="http://127.0.0.1/webcam/?action=snapshot"
+        fi
+        echo "[INFO] Using camera URL: ${CAMERA_URL} (if offline at print time, prints safely fall back to manual picker)"
+    fi
 else
     echo "[OK] Using specified camera URL: ${CAMERA_URL}"
+fi
+
+# ----------------------------------------------------------------------------
+# 5b. Auto-discover chamber lights in Klipper config (prompt if none found)
+# ----------------------------------------------------------------------------
+if [ "${NO_LIGHT}" -eq 0 ] && [ -z "${LIGHT_TYPE}" ]; then
+    mapfile -t FOUND_LIGHTS < <(python3 - "${CONFIG_DIR}" <<'PY'
+import pathlib, re, sys
+
+cfg_dir = pathlib.Path(sys.argv[1])
+inc_words = ("daybreak", "caselight", "case_light", "chamber", "enclosure", "disco", "light", "lamp", "strip", "bar")
+exc_words = ("toolhead", "sb_led", "stealthburner", "nozzle", "logo", "a4t", "status", "hotend", "neopixel_sb")
+
+seen = set()
+results = []
+for p in sorted(cfg_dir.rglob("*.cfg")):
+    if ".bak." in p.name or "config_backups" in p.parts:
+        continue
+    try:
+        txt = p.read_text(encoding="utf-8", errors="ignore")
+    except Exception:
+        continue
+    for m in re.finditer(r"^\s*\[(neopixel|led|output_pin)\s+([^\]]+)\]", txt, re.M):
+        ltype = m.group(1).strip().lower()
+        lname = m.group(2).strip()
+        low = lname.lower()
+        if any(w in low for w in inc_words) and not any(w in low for w in exc_words):
+            key = (ltype, low)
+            if key not in seen:
+                seen.add(key)
+                results.append(f"{ltype} {lname}")
+
+for r in results:
+    print(r)
+PY
+)
+
+    if [ "${#FOUND_LIGHTS[@]}" -eq 1 ]; then
+        read -r LIGHT_TYPE LIGHT_NAME <<< "${FOUND_LIGHTS[0]}"
+        echo "[OK] Auto-detected chamber light: ${LIGHT_TYPE} ${LIGHT_NAME}"
+    elif [ "${#FOUND_LIGHTS[@]}" -gt 1 ] && [ -t 0 ]; then
+        echo ""
+        echo "[INFO] Multiple chamber lights detected in your Klipper config:"
+        for i in "${!FOUND_LIGHTS[@]}"; do
+            echo "  $((i + 1))) ${FOUND_LIGHTS[$i]}"
+        done
+        echo "  0) Skip / No chamber light control"
+        read -r -p "Choose which light to turn on during SCAN_PLATE [1]: " CHOICE
+        CHOICE="${CHOICE:-1}"
+        if [ "${CHOICE}" = "0" ]; then
+            LIGHT_TYPE="none"
+            LIGHT_NAME=""
+        elif [[ "${CHOICE}" =~ ^[0-9]+$ ]] && [ "${CHOICE}" -ge 1 ] && [ "${CHOICE}" -le "${#FOUND_LIGHTS[@]}" ]; then
+            read -r LIGHT_TYPE LIGHT_NAME <<< "${FOUND_LIGHTS[$((CHOICE - 1))]}"
+        else
+            LIGHT_TYPE="auto"
+            LIGHT_NAME=""
+        fi
+        echo "[OK] Selected chamber light: ${LIGHT_TYPE} ${LIGHT_NAME}"
+    elif [ "${#FOUND_LIGHTS[@]}" -eq 0 ] && [ -t 0 ]; then
+        echo ""
+        echo "[WARN] No chamber light was auto-detected in your Klipper config."
+        echo "       Bright, static neutral-white chamber lighting greatly improves plate label contrast."
+        echo "       Examples: 'neopixel Daybreak', 'output_pin caselight', 'led chamber_light', or 'macro LIGHTS_ON'"
+        read -r -p "       Enter your chamber light (or press Enter to skip): " USER_LIGHT
+        if [ -z "${USER_LIGHT}" ]; then
+            LIGHT_TYPE="none"
+            LIGHT_NAME=""
+            echo "[INFO] Chamber light control disabled (you can edit variable_light_type in macros/auto_plate_detect.cfg anytime)."
+        else
+            read -r LIGHT_TYPE LIGHT_NAME <<< "${USER_LIGHT}"
+            if [ -z "${LIGHT_NAME}" ]; then
+                # Single token entered -> treat as macro name
+                LIGHT_NAME="${LIGHT_TYPE}"
+                LIGHT_TYPE="macro"
+            fi
+            echo "[OK] Configured chamber light: ${LIGHT_TYPE} ${LIGHT_NAME}"
+        fi
+    else
+        LIGHT_TYPE="auto"
+        LIGHT_NAME=""
+        echo "[INFO] Chamber light mode: auto"
+    fi
+else
+    echo "[OK] Using configured chamber light: ${LIGHT_TYPE} ${LIGHT_NAME}"
 fi
 
 # ----------------------------------------------------------------------------
@@ -196,7 +305,10 @@ fi
 
 cat > "${AUTO_CFG}" <<EOF
 # Auto-generated by vision/install-auto-detect.sh (${STAMP})
-# Experimental Automatic Build Plate Recognition (blame @shorty_au)
+# Automatic Build Plate Recognition (live-tested on Voron 2.4 | blame @shorty_au)
+# Toggle ON/OFF anytime without restarting Klipper:
+#   AUTO_PLATE_DETECT ENABLE=1
+#   AUTO_PLATE_DETECT ENABLE=0
 
 [gcode_shell_command _DETECT_BUILD_PLATE_CMD]
 command: python3 ${SCRIPTS_DIR}/detect_plate.py --camera-url ${CAMERA_URL} --moonraker ${MOONRAKER_URL}${ROI_FLAG}
@@ -205,29 +317,90 @@ verbose: False
 
 [gcode_macro SCAN_PLATE]
 description: Scan build plate binary strip via webcam (auto-selects known plate or prompts to register new label)
+# --- Accessible Chamber Lighting Configuration (no Jinja edits required) ---
+#   light_type: "auto", "neopixel", "led", "output_pin", "macro", or "none"
+#   light_name: exact Klipper light/pin/macro name (e.g. "Daybreak", "caselight")
+variable_light_type: "${LIGHT_TYPE}"
+variable_light_name: "${LIGHT_NAME}"
+variable_light_brightness: 0.85
+variable_light_settle_ms: 500
 gcode:
-    # Ensure bright, static neutral-white chamber lighting before scanning
     {% set cfg = printer.configfile.settings %}
-    {% if 'gcode_macro status_scanning' in cfg %}
-        STATUS_SCANNING
-        G4 P500
-    {% elif 'neopixel daybreak' in cfg %}
-        {% set ns = namespace(has_led_effects=false) %}
-        {% for k in cfg %}
-            {% if k.startswith('led_effect ') %}
-                {% set ns.has_led_effects = true %}
-            {% endif %}
-        {% endfor %}
-        {% if ns.has_led_effects %}
-            STOP_LED_EFFECTS LEDS="neopixel:Daybreak"
+    {% set ltype = light_type|string|lower %}
+    {% set lname = light_name|string %}
+    {% set b = light_brightness|float %}
+    {% set settle = light_settle_ms|int %}
+
+    {% set ns = namespace(has_led_effects=false, used_type="", used_name="") %}
+    {% for k in cfg %}
+        {% if k.startswith('led_effect ') %}
+            {% set ns.has_led_effects = true %}
         {% endif %}
-        SET_LED LED="Daybreak" RED=0.85 GREEN=0.85 BLUE=0.85 SYNC=0 TRANSMIT=1
-        G4 P500
-    {% elif 'output_pin caselight' in cfg %}
-        SET_PIN PIN=caselight VALUE=1.0
-        G4 P500
+    {% endfor %}
+
+    {% if ltype == "none" %}
+        # Chamber lighting explicitly disabled
+    {% elif ltype == "macro" and lname != "" %}
+        {lname}
+        {% set ns.used_type = "macro" %}
+        {% set ns.used_name = lname %}
+    {% elif ltype in ["neopixel", "led"] and lname != "" %}
+        {% if ns.has_led_effects %}
+            STOP_LED_EFFECTS LEDS="{ltype}:{lname}"
+        {% endif %}
+        SET_LED LED="{lname}" RED={b} GREEN={b} BLUE={b} SYNC=0 TRANSMIT=1
+        {% set ns.used_type = ltype %}
+        {% set ns.used_name = lname %}
+    {% elif ltype == "output_pin" and lname != "" %}
+        SET_PIN PIN="{lname}" VALUE={b}
+        {% set ns.used_type = "output_pin" %}
+        {% set ns.used_name = lname %}
+    {% elif ltype == "auto" %}
+        {% if 'gcode_macro status_scanning' in cfg %}
+            STATUS_SCANNING
+            {% set ns.used_type = "macro" %}
+            {% set ns.used_name = "STATUS_SCANNING" %}
+        {% else %}
+            {% set include_words = ['daybreak', 'caselight', 'case_light', 'chamber', 'enclosure', 'disco', 'light', 'lamp'] %}
+            {% set exclude_words = ['toolhead', 'sb_led', 'stealthburner', 'nozzle', 'logo', 'a4t', 'status', 'hotend'] %}
+            {% for section in cfg %}
+                {% if ns.used_type == "" %}
+                    {% for prefix in ['neopixel ', 'led ', 'output_pin '] %}
+                        {% if section.startswith(prefix) and ns.used_type == "" %}
+                            {% set sname = section[prefix|length:] %}
+                            {% set hit = namespace(ok=false, bad=false) %}
+                            {% for w in include_words %}
+                                {% if w in sname %}{% set hit.ok = true %}{% endif %}
+                            {% endfor %}
+                            {% for w in exclude_words %}
+                                {% if w in sname %}{% set hit.bad = true %}{% endif %}
+                            {% endfor %}
+                            {% if hit.ok and not hit.bad %}
+                                {% set ptype = prefix.strip() %}
+                                {% if ptype in ['neopixel', 'led'] %}
+                                    {% if ns.has_led_effects %}
+                                        STOP_LED_EFFECTS LEDS="{ptype}:{sname}"
+                                    {% endif %}
+                                    SET_LED LED="{sname}" RED={b} GREEN={b} BLUE={b} SYNC=0 TRANSMIT=1
+                                {% else %}
+                                    SET_PIN PIN="{sname}" VALUE={b}
+                                {% endif %}
+                                {% set ns.used_type = ptype %}
+                                {% set ns.used_name = sname %}
+                            {% endif %}
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            {% endfor %}
+        {% endif %}
     {% endif %}
-    RESPOND MSG="📷 Scanning build plate label..."
+
+    {% if ns.used_type != "" %}
+        G4 P{settle}
+        RESPOND MSG='{"📷 Scanning build plate label (%s:%s @ %d%%)..." % (ns.used_type, ns.used_name, (b * 100)|int)}'
+    {% else %}
+        RESPOND MSG="📷 Scanning build plate label..."
+    {% endif %}
     RUN_SHELL_COMMAND CMD=_DETECT_BUILD_PLATE_CMD
 EOF
 echo "[OK] Generated ${AUTO_CFG}"
@@ -274,7 +447,7 @@ else
 fi
 
 # ----------------------------------------------------------------------------
-# 8. Auto-wire PRINT_START (_PLATE_PROMPT_SHOW -> SCAN_PLATE)
+# 8. Auto-wire PRINT_START (_PLATE_PROMPT_SHOW / SCAN_PLATE -> _PLATE_START_PICKER)
 # ----------------------------------------------------------------------------
 python3 - "${CONFIG_DIR}" "${STAMP}" <<'PY'
 import pathlib, re, shutil, sys
@@ -296,23 +469,26 @@ for path in candidates:
     if not m:
         continue
     section = m.group(1)
-    if "SCAN_PLATE" in section:
-        print(f"[OK] PRINT_START in {path} is already wired to SCAN_PLATE")
+    if "_PLATE_START_PICKER" in section:
+        print(f"[OK] PRINT_START in {path} is already wired to _PLATE_START_PICKER")
         wired = True
         break
-    if "_PLATE_PROMPT_SHOW" in section:
-        backup = path.with_name(f"{path.name}.bak.{stamp}")
-        shutil.copy2(path, backup)
-        new_section = section.replace("_PLATE_PROMPT_SHOW", "SCAN_PLATE", 1)
-        new_txt = txt[:m.start(1)] + new_section + txt[m.end(1):]
-        path.write_text(new_txt, encoding="utf-8")
-        print(f"[OK] Updated PRINT_START in {path} (_PLATE_PROMPT_SHOW -> SCAN_PLATE; backup: {backup.name})")
-        wired = True
+    for old_call in ("_PLATE_PROMPT_SHOW", "SCAN_PLATE"):
+        if old_call in section:
+            backup = path.with_name(f"{path.name}.bak.{stamp}")
+            shutil.copy2(path, backup)
+            new_section = section.replace(old_call, "_PLATE_START_PICKER", 1)
+            new_txt = txt[:m.start(1)] + new_section + txt[m.end(1):]
+            path.write_text(new_txt, encoding="utf-8")
+            print(f"[OK] Updated PRINT_START in {path} ({old_call} -> _PLATE_START_PICKER; backup: {backup.name})")
+            wired = True
+            break
+    if wired:
         break
 
 if not wired:
     print("[INFO] Could not find _PLATE_PROMPT_SHOW inside [gcode_macro PRINT_START].")
-    print("       Replace _PLATE_PROMPT_SHOW with SCAN_PLATE in your PRINT_START macro.")
+    print("       Replace _PLATE_PROMPT_SHOW with _PLATE_START_PICKER in your PRINT_START macro.")
 PY
 
 # ----------------------------------------------------------------------------
