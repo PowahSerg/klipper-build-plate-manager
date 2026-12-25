@@ -1,0 +1,604 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210.0mm" height="297.0mm" viewBox="0 0 210.0 297.0">
+  <rect x="0" y="0" width="210.0" height="297.0" fill="#ffffff"/>
+  <style>
+    .title { font: bold 3.9px Helvetica, Arial, sans-serif; fill: #000000; }
+    .sub { font: 2.6px Helvetica, Arial, sans-serif; fill: #444444; }
+    .tag { font: bold 2.8px Helvetica, Arial, sans-serif; fill: #1a1a1a; }
+    .bits { font: 2.1px monospace; fill: #777777; }
+    .crop { stroke: #404040; stroke-width: 0.18; fill: none; }
+    .guide { stroke: #d0d0d0; stroke-width: 0.10; stroke-dasharray: 1.2 1.2; fill: #ffffff; }
+  </style>
+  <text x="14.0" y="13.5" class="title">Klipper Build Plate Manager - Laser-Printable Binary Strip Labels (A4 - 1:1 Scale)</text>
+  <text x="14.0" y="18.2" class="sub">PRINT AT 100% / ACTUAL SIZE. Cut along outer crop marks to preserve the 2.0mm / 1.5mm white border.</text>
+  <line x1="14.0" y1="22.5" x2="114.0" y2="22.5" stroke="#000000" stroke-width="0.25"/>
+  <line x1="14.0" y1="22.5" x2="14.0" y2="25.7" stroke="#000000" stroke-width="0.2"/>
+  <text x="14.0" y="28.5" class="sub">0</text>
+  <line x1="19.0" y1="22.5" x2="19.0" y2="24.3" stroke="#000000" stroke-width="0.2"/>
+  <line x1="24.0" y1="22.5" x2="24.0" y2="25.7" stroke="#000000" stroke-width="0.2"/>
+  <line x1="29.0" y1="22.5" x2="29.0" y2="24.3" stroke="#000000" stroke-width="0.2"/>
+  <line x1="34.0" y1="22.5" x2="34.0" y2="25.7" stroke="#000000" stroke-width="0.2"/>
+  <text x="34.0" y="28.5" class="sub">20</text>
+  <line x1="39.0" y1="22.5" x2="39.0" y2="24.3" stroke="#000000" stroke-width="0.2"/>
+  <line x1="44.0" y1="22.5" x2="44.0" y2="25.7" stroke="#000000" stroke-width="0.2"/>
+  <line x1="49.0" y1="22.5" x2="49.0" y2="24.3" stroke="#000000" stroke-width="0.2"/>
+  <line x1="54.0" y1="22.5" x2="54.0" y2="25.7" stroke="#000000" stroke-width="0.2"/>
+  <text x="54.0" y="28.5" class="sub">40</text>
+  <line x1="59.0" y1="22.5" x2="59.0" y2="24.3" stroke="#000000" stroke-width="0.2"/>
+  <line x1="64.0" y1="22.5" x2="64.0" y2="25.7" stroke="#000000" stroke-width="0.2"/>
+  <line x1="69.0" y1="22.5" x2="69.0" y2="24.3" stroke="#000000" stroke-width="0.2"/>
+  <line x1="74.0" y1="22.5" x2="74.0" y2="25.7" stroke="#000000" stroke-width="0.2"/>
+  <text x="74.0" y="28.5" class="sub">60</text>
+  <line x1="79.0" y1="22.5" x2="79.0" y2="24.3" stroke="#000000" stroke-width="0.2"/>
+  <line x1="84.0" y1="22.5" x2="84.0" y2="25.7" stroke="#000000" stroke-width="0.2"/>
+  <line x1="89.0" y1="22.5" x2="89.0" y2="24.3" stroke="#000000" stroke-width="0.2"/>
+  <line x1="94.0" y1="22.5" x2="94.0" y2="25.7" stroke="#000000" stroke-width="0.2"/>
+  <text x="94.0" y="28.5" class="sub">80</text>
+  <line x1="99.0" y1="22.5" x2="99.0" y2="24.3" stroke="#000000" stroke-width="0.2"/>
+  <line x1="104.0" y1="22.5" x2="104.0" y2="25.7" stroke="#000000" stroke-width="0.2"/>
+  <line x1="109.0" y1="22.5" x2="109.0" y2="24.3" stroke="#000000" stroke-width="0.2"/>
+  <line x1="114.0" y1="22.5" x2="114.0" y2="25.7" stroke="#000000" stroke-width="0.2"/>
+  <text x="114.0" y="28.5" class="sub">100</text>
+  <text x="117.0" y="25.0" class="tag">100 mm scale check</text>
+  <text x="39.0" y="32.3" class="tag">Set A</text>
+  <g id="tag_01_col0">
+    <text x="21.0" y="41.3" class="tag">Tag #01</text>
+    <text x="21.0" y="44.4" class="bits">(0001)</text>
+    <rect x="39.0" y="37.5" width="54.0" height="8.0" class="guide"/>
+    <line x1="35.20" y1="37.50" x2="37.80" y2="37.50" class="crop"/>
+    <line x1="39.00" y1="33.70" x2="39.00" y2="36.30" class="crop"/>
+    <line x1="94.20" y1="37.50" x2="96.80" y2="37.50" class="crop"/>
+    <line x1="93.00" y1="33.70" x2="93.00" y2="36.30" class="crop"/>
+    <line x1="35.20" y1="45.50" x2="37.80" y2="45.50" class="crop"/>
+    <line x1="39.00" y1="46.70" x2="39.00" y2="49.30" class="crop"/>
+    <line x1="94.20" y1="45.50" x2="96.80" y2="45.50" class="crop"/>
+    <line x1="93.00" y1="46.70" x2="93.00" y2="49.30" class="crop"/>
+    <rect x="41.00" y="39.00" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="46.00" y="39.00" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="71.00" y="39.00" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="76.00" y="39.00" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="86.00" y="39.00" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_02_col0">
+    <text x="21.0" y="55.599999999999994" class="tag">Tag #02</text>
+    <text x="21.0" y="58.699999999999996" class="bits">(0010)</text>
+    <rect x="39.0" y="51.8" width="54.0" height="8.0" class="guide"/>
+    <line x1="35.20" y1="51.80" x2="37.80" y2="51.80" class="crop"/>
+    <line x1="39.00" y1="48.00" x2="39.00" y2="50.60" class="crop"/>
+    <line x1="94.20" y1="51.80" x2="96.80" y2="51.80" class="crop"/>
+    <line x1="93.00" y1="48.00" x2="93.00" y2="50.60" class="crop"/>
+    <line x1="35.20" y1="59.80" x2="37.80" y2="59.80" class="crop"/>
+    <line x1="39.00" y1="61.00" x2="39.00" y2="63.60" class="crop"/>
+    <line x1="94.20" y1="59.80" x2="96.80" y2="59.80" class="crop"/>
+    <line x1="93.00" y1="61.00" x2="93.00" y2="63.60" class="crop"/>
+    <rect x="41.00" y="53.30" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="46.00" y="53.30" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="66.00" y="53.30" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="76.00" y="53.30" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="86.00" y="53.30" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_03_col0">
+    <text x="21.0" y="69.89999999999999" class="tag">Tag #03</text>
+    <text x="21.0" y="73.0" class="bits">(0011)</text>
+    <rect x="39.0" y="66.1" width="54.0" height="8.0" class="guide"/>
+    <line x1="35.20" y1="66.10" x2="37.80" y2="66.10" class="crop"/>
+    <line x1="39.00" y1="62.30" x2="39.00" y2="64.90" class="crop"/>
+    <line x1="94.20" y1="66.10" x2="96.80" y2="66.10" class="crop"/>
+    <line x1="93.00" y1="62.30" x2="93.00" y2="64.90" class="crop"/>
+    <line x1="35.20" y1="74.10" x2="37.80" y2="74.10" class="crop"/>
+    <line x1="39.00" y1="75.30" x2="39.00" y2="77.90" class="crop"/>
+    <line x1="94.20" y1="74.10" x2="96.80" y2="74.10" class="crop"/>
+    <line x1="93.00" y1="75.30" x2="93.00" y2="77.90" class="crop"/>
+    <rect x="41.00" y="67.60" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="46.00" y="67.60" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="66.00" y="67.60" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="71.00" y="67.60" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="86.00" y="67.60" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_04_col0">
+    <text x="21.0" y="84.2" class="tag">Tag #04</text>
+    <text x="21.0" y="87.30000000000001" class="bits">(0100)</text>
+    <rect x="39.0" y="80.4" width="54.0" height="8.0" class="guide"/>
+    <line x1="35.20" y1="80.40" x2="37.80" y2="80.40" class="crop"/>
+    <line x1="39.00" y1="76.60" x2="39.00" y2="79.20" class="crop"/>
+    <line x1="94.20" y1="80.40" x2="96.80" y2="80.40" class="crop"/>
+    <line x1="93.00" y1="76.60" x2="93.00" y2="79.20" class="crop"/>
+    <line x1="35.20" y1="88.40" x2="37.80" y2="88.40" class="crop"/>
+    <line x1="39.00" y1="89.60" x2="39.00" y2="92.20" class="crop"/>
+    <line x1="94.20" y1="88.40" x2="96.80" y2="88.40" class="crop"/>
+    <line x1="93.00" y1="89.60" x2="93.00" y2="92.20" class="crop"/>
+    <rect x="41.00" y="81.90" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="46.00" y="81.90" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="61.00" y="81.90" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="76.00" y="81.90" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="86.00" y="81.90" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_05_col0">
+    <text x="21.0" y="98.5" class="tag">Tag #05</text>
+    <text x="21.0" y="101.60000000000001" class="bits">(0101)</text>
+    <rect x="39.0" y="94.7" width="54.0" height="8.0" class="guide"/>
+    <line x1="35.20" y1="94.70" x2="37.80" y2="94.70" class="crop"/>
+    <line x1="39.00" y1="90.90" x2="39.00" y2="93.50" class="crop"/>
+    <line x1="94.20" y1="94.70" x2="96.80" y2="94.70" class="crop"/>
+    <line x1="93.00" y1="90.90" x2="93.00" y2="93.50" class="crop"/>
+    <line x1="35.20" y1="102.70" x2="37.80" y2="102.70" class="crop"/>
+    <line x1="39.00" y1="103.90" x2="39.00" y2="106.50" class="crop"/>
+    <line x1="94.20" y1="102.70" x2="96.80" y2="102.70" class="crop"/>
+    <line x1="93.00" y1="103.90" x2="93.00" y2="106.50" class="crop"/>
+    <rect x="41.00" y="96.20" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="46.00" y="96.20" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="61.00" y="96.20" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="71.00" y="96.20" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="86.00" y="96.20" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_06_col0">
+    <text x="21.0" y="112.8" class="tag">Tag #06</text>
+    <text x="21.0" y="115.9" class="bits">(0110)</text>
+    <rect x="39.0" y="109.0" width="54.0" height="8.0" class="guide"/>
+    <line x1="35.20" y1="109.00" x2="37.80" y2="109.00" class="crop"/>
+    <line x1="39.00" y1="105.20" x2="39.00" y2="107.80" class="crop"/>
+    <line x1="94.20" y1="109.00" x2="96.80" y2="109.00" class="crop"/>
+    <line x1="93.00" y1="105.20" x2="93.00" y2="107.80" class="crop"/>
+    <line x1="35.20" y1="117.00" x2="37.80" y2="117.00" class="crop"/>
+    <line x1="39.00" y1="118.20" x2="39.00" y2="120.80" class="crop"/>
+    <line x1="94.20" y1="117.00" x2="96.80" y2="117.00" class="crop"/>
+    <line x1="93.00" y1="118.20" x2="93.00" y2="120.80" class="crop"/>
+    <rect x="41.00" y="110.50" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="46.00" y="110.50" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="61.00" y="110.50" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="66.00" y="110.50" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="86.00" y="110.50" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_07_col0">
+    <text x="21.0" y="127.10000000000001" class="tag">Tag #07</text>
+    <text x="21.0" y="130.20000000000002" class="bits">(0111)</text>
+    <rect x="39.0" y="123.30000000000001" width="54.0" height="8.0" class="guide"/>
+    <line x1="35.20" y1="123.30" x2="37.80" y2="123.30" class="crop"/>
+    <line x1="39.00" y1="119.50" x2="39.00" y2="122.10" class="crop"/>
+    <line x1="94.20" y1="123.30" x2="96.80" y2="123.30" class="crop"/>
+    <line x1="93.00" y1="119.50" x2="93.00" y2="122.10" class="crop"/>
+    <line x1="35.20" y1="131.30" x2="37.80" y2="131.30" class="crop"/>
+    <line x1="39.00" y1="132.50" x2="39.00" y2="135.10" class="crop"/>
+    <line x1="94.20" y1="131.30" x2="96.80" y2="131.30" class="crop"/>
+    <line x1="93.00" y1="132.50" x2="93.00" y2="135.10" class="crop"/>
+    <rect x="41.00" y="124.80" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="46.00" y="124.80" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="61.00" y="124.80" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="66.00" y="124.80" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="71.00" y="124.80" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="76.00" y="124.80" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="86.00" y="124.80" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_08_col0">
+    <text x="21.0" y="141.40000000000003" class="tag">Tag #08</text>
+    <text x="21.0" y="144.50000000000003" class="bits">(1000)</text>
+    <rect x="39.0" y="137.60000000000002" width="54.0" height="8.0" class="guide"/>
+    <line x1="35.20" y1="137.60" x2="37.80" y2="137.60" class="crop"/>
+    <line x1="39.00" y1="133.80" x2="39.00" y2="136.40" class="crop"/>
+    <line x1="94.20" y1="137.60" x2="96.80" y2="137.60" class="crop"/>
+    <line x1="93.00" y1="133.80" x2="93.00" y2="136.40" class="crop"/>
+    <line x1="35.20" y1="145.60" x2="37.80" y2="145.60" class="crop"/>
+    <line x1="39.00" y1="146.80" x2="39.00" y2="149.40" class="crop"/>
+    <line x1="94.20" y1="145.60" x2="96.80" y2="145.60" class="crop"/>
+    <line x1="93.00" y1="146.80" x2="93.00" y2="149.40" class="crop"/>
+    <rect x="41.00" y="139.10" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="46.00" y="139.10" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="56.00" y="139.10" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="76.00" y="139.10" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="86.00" y="139.10" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_09_col0">
+    <text x="21.0" y="155.70000000000002" class="tag">Tag #09</text>
+    <text x="21.0" y="158.8" class="bits">(1001)</text>
+    <rect x="39.0" y="151.9" width="54.0" height="8.0" class="guide"/>
+    <line x1="35.20" y1="151.90" x2="37.80" y2="151.90" class="crop"/>
+    <line x1="39.00" y1="148.10" x2="39.00" y2="150.70" class="crop"/>
+    <line x1="94.20" y1="151.90" x2="96.80" y2="151.90" class="crop"/>
+    <line x1="93.00" y1="148.10" x2="93.00" y2="150.70" class="crop"/>
+    <line x1="35.20" y1="159.90" x2="37.80" y2="159.90" class="crop"/>
+    <line x1="39.00" y1="161.10" x2="39.00" y2="163.70" class="crop"/>
+    <line x1="94.20" y1="159.90" x2="96.80" y2="159.90" class="crop"/>
+    <line x1="93.00" y1="161.10" x2="93.00" y2="163.70" class="crop"/>
+    <rect x="41.00" y="153.40" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="46.00" y="153.40" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="56.00" y="153.40" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="71.00" y="153.40" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="86.00" y="153.40" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_10_col0">
+    <text x="21.0" y="170.00000000000003" class="tag">Tag #10</text>
+    <text x="21.0" y="173.10000000000002" class="bits">(1010)</text>
+    <rect x="39.0" y="166.20000000000002" width="54.0" height="8.0" class="guide"/>
+    <line x1="35.20" y1="166.20" x2="37.80" y2="166.20" class="crop"/>
+    <line x1="39.00" y1="162.40" x2="39.00" y2="165.00" class="crop"/>
+    <line x1="94.20" y1="166.20" x2="96.80" y2="166.20" class="crop"/>
+    <line x1="93.00" y1="162.40" x2="93.00" y2="165.00" class="crop"/>
+    <line x1="35.20" y1="174.20" x2="37.80" y2="174.20" class="crop"/>
+    <line x1="39.00" y1="175.40" x2="39.00" y2="178.00" class="crop"/>
+    <line x1="94.20" y1="174.20" x2="96.80" y2="174.20" class="crop"/>
+    <line x1="93.00" y1="175.40" x2="93.00" y2="178.00" class="crop"/>
+    <rect x="41.00" y="167.70" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="46.00" y="167.70" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="56.00" y="167.70" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="66.00" y="167.70" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="86.00" y="167.70" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_11_col0">
+    <text x="21.0" y="184.3" class="tag">Tag #11</text>
+    <text x="21.0" y="187.4" class="bits">(1011)</text>
+    <rect x="39.0" y="180.5" width="54.0" height="8.0" class="guide"/>
+    <line x1="35.20" y1="180.50" x2="37.80" y2="180.50" class="crop"/>
+    <line x1="39.00" y1="176.70" x2="39.00" y2="179.30" class="crop"/>
+    <line x1="94.20" y1="180.50" x2="96.80" y2="180.50" class="crop"/>
+    <line x1="93.00" y1="176.70" x2="93.00" y2="179.30" class="crop"/>
+    <line x1="35.20" y1="188.50" x2="37.80" y2="188.50" class="crop"/>
+    <line x1="39.00" y1="189.70" x2="39.00" y2="192.30" class="crop"/>
+    <line x1="94.20" y1="188.50" x2="96.80" y2="188.50" class="crop"/>
+    <line x1="93.00" y1="189.70" x2="93.00" y2="192.30" class="crop"/>
+    <rect x="41.00" y="182.00" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="46.00" y="182.00" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="56.00" y="182.00" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="66.00" y="182.00" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="71.00" y="182.00" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="76.00" y="182.00" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="86.00" y="182.00" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_12_col0">
+    <text x="21.0" y="198.60000000000002" class="tag">Tag #12</text>
+    <text x="21.0" y="201.70000000000002" class="bits">(1100)</text>
+    <rect x="39.0" y="194.8" width="54.0" height="8.0" class="guide"/>
+    <line x1="35.20" y1="194.80" x2="37.80" y2="194.80" class="crop"/>
+    <line x1="39.00" y1="191.00" x2="39.00" y2="193.60" class="crop"/>
+    <line x1="94.20" y1="194.80" x2="96.80" y2="194.80" class="crop"/>
+    <line x1="93.00" y1="191.00" x2="93.00" y2="193.60" class="crop"/>
+    <line x1="35.20" y1="202.80" x2="37.80" y2="202.80" class="crop"/>
+    <line x1="39.00" y1="204.00" x2="39.00" y2="206.60" class="crop"/>
+    <line x1="94.20" y1="202.80" x2="96.80" y2="202.80" class="crop"/>
+    <line x1="93.00" y1="204.00" x2="93.00" y2="206.60" class="crop"/>
+    <rect x="41.00" y="196.30" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="46.00" y="196.30" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="56.00" y="196.30" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="61.00" y="196.30" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="86.00" y="196.30" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_13_col0">
+    <text x="21.0" y="212.90000000000003" class="tag">Tag #13</text>
+    <text x="21.0" y="216.00000000000003" class="bits">(1101)</text>
+    <rect x="39.0" y="209.10000000000002" width="54.0" height="8.0" class="guide"/>
+    <line x1="35.20" y1="209.10" x2="37.80" y2="209.10" class="crop"/>
+    <line x1="39.00" y1="205.30" x2="39.00" y2="207.90" class="crop"/>
+    <line x1="94.20" y1="209.10" x2="96.80" y2="209.10" class="crop"/>
+    <line x1="93.00" y1="205.30" x2="93.00" y2="207.90" class="crop"/>
+    <line x1="35.20" y1="217.10" x2="37.80" y2="217.10" class="crop"/>
+    <line x1="39.00" y1="218.30" x2="39.00" y2="220.90" class="crop"/>
+    <line x1="94.20" y1="217.10" x2="96.80" y2="217.10" class="crop"/>
+    <line x1="93.00" y1="218.30" x2="93.00" y2="220.90" class="crop"/>
+    <rect x="41.00" y="210.60" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="46.00" y="210.60" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="56.00" y="210.60" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="61.00" y="210.60" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="71.00" y="210.60" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="76.00" y="210.60" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="86.00" y="210.60" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_14_col0">
+    <text x="21.0" y="227.20000000000002" class="tag">Tag #14</text>
+    <text x="21.0" y="230.3" class="bits">(1110)</text>
+    <rect x="39.0" y="223.4" width="54.0" height="8.0" class="guide"/>
+    <line x1="35.20" y1="223.40" x2="37.80" y2="223.40" class="crop"/>
+    <line x1="39.00" y1="219.60" x2="39.00" y2="222.20" class="crop"/>
+    <line x1="94.20" y1="223.40" x2="96.80" y2="223.40" class="crop"/>
+    <line x1="93.00" y1="219.60" x2="93.00" y2="222.20" class="crop"/>
+    <line x1="35.20" y1="231.40" x2="37.80" y2="231.40" class="crop"/>
+    <line x1="39.00" y1="232.60" x2="39.00" y2="235.20" class="crop"/>
+    <line x1="94.20" y1="231.40" x2="96.80" y2="231.40" class="crop"/>
+    <line x1="93.00" y1="232.60" x2="93.00" y2="235.20" class="crop"/>
+    <rect x="41.00" y="224.90" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="46.00" y="224.90" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="56.00" y="224.90" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="61.00" y="224.90" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="66.00" y="224.90" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="76.00" y="224.90" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="86.00" y="224.90" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_15_col0">
+    <text x="21.0" y="241.50000000000003" class="tag">Tag #15</text>
+    <text x="21.0" y="244.60000000000002" class="bits">(1111)</text>
+    <rect x="39.0" y="237.70000000000002" width="54.0" height="8.0" class="guide"/>
+    <line x1="35.20" y1="237.70" x2="37.80" y2="237.70" class="crop"/>
+    <line x1="39.00" y1="233.90" x2="39.00" y2="236.50" class="crop"/>
+    <line x1="94.20" y1="237.70" x2="96.80" y2="237.70" class="crop"/>
+    <line x1="93.00" y1="233.90" x2="93.00" y2="236.50" class="crop"/>
+    <line x1="35.20" y1="245.70" x2="37.80" y2="245.70" class="crop"/>
+    <line x1="39.00" y1="246.90" x2="39.00" y2="249.50" class="crop"/>
+    <line x1="94.20" y1="245.70" x2="96.80" y2="245.70" class="crop"/>
+    <line x1="93.00" y1="246.90" x2="93.00" y2="249.50" class="crop"/>
+    <rect x="41.00" y="239.20" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="46.00" y="239.20" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="56.00" y="239.20" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="61.00" y="239.20" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="66.00" y="239.20" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="71.00" y="239.20" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="86.00" y="239.20" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <text x="129.0" y="32.3" class="tag">Set B (Spare / Bottom)</text>
+  <g id="tag_01_col1">
+    <text x="111.0" y="41.3" class="tag">Tag #01</text>
+    <text x="111.0" y="44.4" class="bits">(0001)</text>
+    <rect x="129.0" y="37.5" width="54.0" height="8.0" class="guide"/>
+    <line x1="125.20" y1="37.50" x2="127.80" y2="37.50" class="crop"/>
+    <line x1="129.00" y1="33.70" x2="129.00" y2="36.30" class="crop"/>
+    <line x1="184.20" y1="37.50" x2="186.80" y2="37.50" class="crop"/>
+    <line x1="183.00" y1="33.70" x2="183.00" y2="36.30" class="crop"/>
+    <line x1="125.20" y1="45.50" x2="127.80" y2="45.50" class="crop"/>
+    <line x1="129.00" y1="46.70" x2="129.00" y2="49.30" class="crop"/>
+    <line x1="184.20" y1="45.50" x2="186.80" y2="45.50" class="crop"/>
+    <line x1="183.00" y1="46.70" x2="183.00" y2="49.30" class="crop"/>
+    <rect x="131.00" y="39.00" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="136.00" y="39.00" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="161.00" y="39.00" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="166.00" y="39.00" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="176.00" y="39.00" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_02_col1">
+    <text x="111.0" y="55.599999999999994" class="tag">Tag #02</text>
+    <text x="111.0" y="58.699999999999996" class="bits">(0010)</text>
+    <rect x="129.0" y="51.8" width="54.0" height="8.0" class="guide"/>
+    <line x1="125.20" y1="51.80" x2="127.80" y2="51.80" class="crop"/>
+    <line x1="129.00" y1="48.00" x2="129.00" y2="50.60" class="crop"/>
+    <line x1="184.20" y1="51.80" x2="186.80" y2="51.80" class="crop"/>
+    <line x1="183.00" y1="48.00" x2="183.00" y2="50.60" class="crop"/>
+    <line x1="125.20" y1="59.80" x2="127.80" y2="59.80" class="crop"/>
+    <line x1="129.00" y1="61.00" x2="129.00" y2="63.60" class="crop"/>
+    <line x1="184.20" y1="59.80" x2="186.80" y2="59.80" class="crop"/>
+    <line x1="183.00" y1="61.00" x2="183.00" y2="63.60" class="crop"/>
+    <rect x="131.00" y="53.30" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="136.00" y="53.30" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="156.00" y="53.30" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="166.00" y="53.30" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="176.00" y="53.30" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_03_col1">
+    <text x="111.0" y="69.89999999999999" class="tag">Tag #03</text>
+    <text x="111.0" y="73.0" class="bits">(0011)</text>
+    <rect x="129.0" y="66.1" width="54.0" height="8.0" class="guide"/>
+    <line x1="125.20" y1="66.10" x2="127.80" y2="66.10" class="crop"/>
+    <line x1="129.00" y1="62.30" x2="129.00" y2="64.90" class="crop"/>
+    <line x1="184.20" y1="66.10" x2="186.80" y2="66.10" class="crop"/>
+    <line x1="183.00" y1="62.30" x2="183.00" y2="64.90" class="crop"/>
+    <line x1="125.20" y1="74.10" x2="127.80" y2="74.10" class="crop"/>
+    <line x1="129.00" y1="75.30" x2="129.00" y2="77.90" class="crop"/>
+    <line x1="184.20" y1="74.10" x2="186.80" y2="74.10" class="crop"/>
+    <line x1="183.00" y1="75.30" x2="183.00" y2="77.90" class="crop"/>
+    <rect x="131.00" y="67.60" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="136.00" y="67.60" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="156.00" y="67.60" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="161.00" y="67.60" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="176.00" y="67.60" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_04_col1">
+    <text x="111.0" y="84.2" class="tag">Tag #04</text>
+    <text x="111.0" y="87.30000000000001" class="bits">(0100)</text>
+    <rect x="129.0" y="80.4" width="54.0" height="8.0" class="guide"/>
+    <line x1="125.20" y1="80.40" x2="127.80" y2="80.40" class="crop"/>
+    <line x1="129.00" y1="76.60" x2="129.00" y2="79.20" class="crop"/>
+    <line x1="184.20" y1="80.40" x2="186.80" y2="80.40" class="crop"/>
+    <line x1="183.00" y1="76.60" x2="183.00" y2="79.20" class="crop"/>
+    <line x1="125.20" y1="88.40" x2="127.80" y2="88.40" class="crop"/>
+    <line x1="129.00" y1="89.60" x2="129.00" y2="92.20" class="crop"/>
+    <line x1="184.20" y1="88.40" x2="186.80" y2="88.40" class="crop"/>
+    <line x1="183.00" y1="89.60" x2="183.00" y2="92.20" class="crop"/>
+    <rect x="131.00" y="81.90" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="136.00" y="81.90" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="151.00" y="81.90" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="166.00" y="81.90" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="176.00" y="81.90" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_05_col1">
+    <text x="111.0" y="98.5" class="tag">Tag #05</text>
+    <text x="111.0" y="101.60000000000001" class="bits">(0101)</text>
+    <rect x="129.0" y="94.7" width="54.0" height="8.0" class="guide"/>
+    <line x1="125.20" y1="94.70" x2="127.80" y2="94.70" class="crop"/>
+    <line x1="129.00" y1="90.90" x2="129.00" y2="93.50" class="crop"/>
+    <line x1="184.20" y1="94.70" x2="186.80" y2="94.70" class="crop"/>
+    <line x1="183.00" y1="90.90" x2="183.00" y2="93.50" class="crop"/>
+    <line x1="125.20" y1="102.70" x2="127.80" y2="102.70" class="crop"/>
+    <line x1="129.00" y1="103.90" x2="129.00" y2="106.50" class="crop"/>
+    <line x1="184.20" y1="102.70" x2="186.80" y2="102.70" class="crop"/>
+    <line x1="183.00" y1="103.90" x2="183.00" y2="106.50" class="crop"/>
+    <rect x="131.00" y="96.20" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="136.00" y="96.20" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="151.00" y="96.20" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="161.00" y="96.20" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="176.00" y="96.20" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_06_col1">
+    <text x="111.0" y="112.8" class="tag">Tag #06</text>
+    <text x="111.0" y="115.9" class="bits">(0110)</text>
+    <rect x="129.0" y="109.0" width="54.0" height="8.0" class="guide"/>
+    <line x1="125.20" y1="109.00" x2="127.80" y2="109.00" class="crop"/>
+    <line x1="129.00" y1="105.20" x2="129.00" y2="107.80" class="crop"/>
+    <line x1="184.20" y1="109.00" x2="186.80" y2="109.00" class="crop"/>
+    <line x1="183.00" y1="105.20" x2="183.00" y2="107.80" class="crop"/>
+    <line x1="125.20" y1="117.00" x2="127.80" y2="117.00" class="crop"/>
+    <line x1="129.00" y1="118.20" x2="129.00" y2="120.80" class="crop"/>
+    <line x1="184.20" y1="117.00" x2="186.80" y2="117.00" class="crop"/>
+    <line x1="183.00" y1="118.20" x2="183.00" y2="120.80" class="crop"/>
+    <rect x="131.00" y="110.50" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="136.00" y="110.50" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="151.00" y="110.50" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="156.00" y="110.50" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="176.00" y="110.50" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_07_col1">
+    <text x="111.0" y="127.10000000000001" class="tag">Tag #07</text>
+    <text x="111.0" y="130.20000000000002" class="bits">(0111)</text>
+    <rect x="129.0" y="123.30000000000001" width="54.0" height="8.0" class="guide"/>
+    <line x1="125.20" y1="123.30" x2="127.80" y2="123.30" class="crop"/>
+    <line x1="129.00" y1="119.50" x2="129.00" y2="122.10" class="crop"/>
+    <line x1="184.20" y1="123.30" x2="186.80" y2="123.30" class="crop"/>
+    <line x1="183.00" y1="119.50" x2="183.00" y2="122.10" class="crop"/>
+    <line x1="125.20" y1="131.30" x2="127.80" y2="131.30" class="crop"/>
+    <line x1="129.00" y1="132.50" x2="129.00" y2="135.10" class="crop"/>
+    <line x1="184.20" y1="131.30" x2="186.80" y2="131.30" class="crop"/>
+    <line x1="183.00" y1="132.50" x2="183.00" y2="135.10" class="crop"/>
+    <rect x="131.00" y="124.80" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="136.00" y="124.80" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="151.00" y="124.80" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="156.00" y="124.80" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="161.00" y="124.80" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="166.00" y="124.80" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="176.00" y="124.80" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_08_col1">
+    <text x="111.0" y="141.40000000000003" class="tag">Tag #08</text>
+    <text x="111.0" y="144.50000000000003" class="bits">(1000)</text>
+    <rect x="129.0" y="137.60000000000002" width="54.0" height="8.0" class="guide"/>
+    <line x1="125.20" y1="137.60" x2="127.80" y2="137.60" class="crop"/>
+    <line x1="129.00" y1="133.80" x2="129.00" y2="136.40" class="crop"/>
+    <line x1="184.20" y1="137.60" x2="186.80" y2="137.60" class="crop"/>
+    <line x1="183.00" y1="133.80" x2="183.00" y2="136.40" class="crop"/>
+    <line x1="125.20" y1="145.60" x2="127.80" y2="145.60" class="crop"/>
+    <line x1="129.00" y1="146.80" x2="129.00" y2="149.40" class="crop"/>
+    <line x1="184.20" y1="145.60" x2="186.80" y2="145.60" class="crop"/>
+    <line x1="183.00" y1="146.80" x2="183.00" y2="149.40" class="crop"/>
+    <rect x="131.00" y="139.10" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="136.00" y="139.10" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="146.00" y="139.10" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="166.00" y="139.10" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="176.00" y="139.10" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_09_col1">
+    <text x="111.0" y="155.70000000000002" class="tag">Tag #09</text>
+    <text x="111.0" y="158.8" class="bits">(1001)</text>
+    <rect x="129.0" y="151.9" width="54.0" height="8.0" class="guide"/>
+    <line x1="125.20" y1="151.90" x2="127.80" y2="151.90" class="crop"/>
+    <line x1="129.00" y1="148.10" x2="129.00" y2="150.70" class="crop"/>
+    <line x1="184.20" y1="151.90" x2="186.80" y2="151.90" class="crop"/>
+    <line x1="183.00" y1="148.10" x2="183.00" y2="150.70" class="crop"/>
+    <line x1="125.20" y1="159.90" x2="127.80" y2="159.90" class="crop"/>
+    <line x1="129.00" y1="161.10" x2="129.00" y2="163.70" class="crop"/>
+    <line x1="184.20" y1="159.90" x2="186.80" y2="159.90" class="crop"/>
+    <line x1="183.00" y1="161.10" x2="183.00" y2="163.70" class="crop"/>
+    <rect x="131.00" y="153.40" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="136.00" y="153.40" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="146.00" y="153.40" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="161.00" y="153.40" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="176.00" y="153.40" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_10_col1">
+    <text x="111.0" y="170.00000000000003" class="tag">Tag #10</text>
+    <text x="111.0" y="173.10000000000002" class="bits">(1010)</text>
+    <rect x="129.0" y="166.20000000000002" width="54.0" height="8.0" class="guide"/>
+    <line x1="125.20" y1="166.20" x2="127.80" y2="166.20" class="crop"/>
+    <line x1="129.00" y1="162.40" x2="129.00" y2="165.00" class="crop"/>
+    <line x1="184.20" y1="166.20" x2="186.80" y2="166.20" class="crop"/>
+    <line x1="183.00" y1="162.40" x2="183.00" y2="165.00" class="crop"/>
+    <line x1="125.20" y1="174.20" x2="127.80" y2="174.20" class="crop"/>
+    <line x1="129.00" y1="175.40" x2="129.00" y2="178.00" class="crop"/>
+    <line x1="184.20" y1="174.20" x2="186.80" y2="174.20" class="crop"/>
+    <line x1="183.00" y1="175.40" x2="183.00" y2="178.00" class="crop"/>
+    <rect x="131.00" y="167.70" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="136.00" y="167.70" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="146.00" y="167.70" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="156.00" y="167.70" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="176.00" y="167.70" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_11_col1">
+    <text x="111.0" y="184.3" class="tag">Tag #11</text>
+    <text x="111.0" y="187.4" class="bits">(1011)</text>
+    <rect x="129.0" y="180.5" width="54.0" height="8.0" class="guide"/>
+    <line x1="125.20" y1="180.50" x2="127.80" y2="180.50" class="crop"/>
+    <line x1="129.00" y1="176.70" x2="129.00" y2="179.30" class="crop"/>
+    <line x1="184.20" y1="180.50" x2="186.80" y2="180.50" class="crop"/>
+    <line x1="183.00" y1="176.70" x2="183.00" y2="179.30" class="crop"/>
+    <line x1="125.20" y1="188.50" x2="127.80" y2="188.50" class="crop"/>
+    <line x1="129.00" y1="189.70" x2="129.00" y2="192.30" class="crop"/>
+    <line x1="184.20" y1="188.50" x2="186.80" y2="188.50" class="crop"/>
+    <line x1="183.00" y1="189.70" x2="183.00" y2="192.30" class="crop"/>
+    <rect x="131.00" y="182.00" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="136.00" y="182.00" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="146.00" y="182.00" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="156.00" y="182.00" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="161.00" y="182.00" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="166.00" y="182.00" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="176.00" y="182.00" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_12_col1">
+    <text x="111.0" y="198.60000000000002" class="tag">Tag #12</text>
+    <text x="111.0" y="201.70000000000002" class="bits">(1100)</text>
+    <rect x="129.0" y="194.8" width="54.0" height="8.0" class="guide"/>
+    <line x1="125.20" y1="194.80" x2="127.80" y2="194.80" class="crop"/>
+    <line x1="129.00" y1="191.00" x2="129.00" y2="193.60" class="crop"/>
+    <line x1="184.20" y1="194.80" x2="186.80" y2="194.80" class="crop"/>
+    <line x1="183.00" y1="191.00" x2="183.00" y2="193.60" class="crop"/>
+    <line x1="125.20" y1="202.80" x2="127.80" y2="202.80" class="crop"/>
+    <line x1="129.00" y1="204.00" x2="129.00" y2="206.60" class="crop"/>
+    <line x1="184.20" y1="202.80" x2="186.80" y2="202.80" class="crop"/>
+    <line x1="183.00" y1="204.00" x2="183.00" y2="206.60" class="crop"/>
+    <rect x="131.00" y="196.30" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="136.00" y="196.30" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="146.00" y="196.30" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="151.00" y="196.30" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="176.00" y="196.30" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_13_col1">
+    <text x="111.0" y="212.90000000000003" class="tag">Tag #13</text>
+    <text x="111.0" y="216.00000000000003" class="bits">(1101)</text>
+    <rect x="129.0" y="209.10000000000002" width="54.0" height="8.0" class="guide"/>
+    <line x1="125.20" y1="209.10" x2="127.80" y2="209.10" class="crop"/>
+    <line x1="129.00" y1="205.30" x2="129.00" y2="207.90" class="crop"/>
+    <line x1="184.20" y1="209.10" x2="186.80" y2="209.10" class="crop"/>
+    <line x1="183.00" y1="205.30" x2="183.00" y2="207.90" class="crop"/>
+    <line x1="125.20" y1="217.10" x2="127.80" y2="217.10" class="crop"/>
+    <line x1="129.00" y1="218.30" x2="129.00" y2="220.90" class="crop"/>
+    <line x1="184.20" y1="217.10" x2="186.80" y2="217.10" class="crop"/>
+    <line x1="183.00" y1="218.30" x2="183.00" y2="220.90" class="crop"/>
+    <rect x="131.00" y="210.60" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="136.00" y="210.60" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="146.00" y="210.60" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="151.00" y="210.60" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="161.00" y="210.60" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="166.00" y="210.60" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="176.00" y="210.60" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_14_col1">
+    <text x="111.0" y="227.20000000000002" class="tag">Tag #14</text>
+    <text x="111.0" y="230.3" class="bits">(1110)</text>
+    <rect x="129.0" y="223.4" width="54.0" height="8.0" class="guide"/>
+    <line x1="125.20" y1="223.40" x2="127.80" y2="223.40" class="crop"/>
+    <line x1="129.00" y1="219.60" x2="129.00" y2="222.20" class="crop"/>
+    <line x1="184.20" y1="223.40" x2="186.80" y2="223.40" class="crop"/>
+    <line x1="183.00" y1="219.60" x2="183.00" y2="222.20" class="crop"/>
+    <line x1="125.20" y1="231.40" x2="127.80" y2="231.40" class="crop"/>
+    <line x1="129.00" y1="232.60" x2="129.00" y2="235.20" class="crop"/>
+    <line x1="184.20" y1="231.40" x2="186.80" y2="231.40" class="crop"/>
+    <line x1="183.00" y1="232.60" x2="183.00" y2="235.20" class="crop"/>
+    <rect x="131.00" y="224.90" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="136.00" y="224.90" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="146.00" y="224.90" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="151.00" y="224.90" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="156.00" y="224.90" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="166.00" y="224.90" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="176.00" y="224.90" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+  <g id="tag_15_col1">
+    <text x="111.0" y="241.50000000000003" class="tag">Tag #15</text>
+    <text x="111.0" y="244.60000000000002" class="bits">(1111)</text>
+    <rect x="129.0" y="237.70000000000002" width="54.0" height="8.0" class="guide"/>
+    <line x1="125.20" y1="237.70" x2="127.80" y2="237.70" class="crop"/>
+    <line x1="129.00" y1="233.90" x2="129.00" y2="236.50" class="crop"/>
+    <line x1="184.20" y1="237.70" x2="186.80" y2="237.70" class="crop"/>
+    <line x1="183.00" y1="233.90" x2="183.00" y2="236.50" class="crop"/>
+    <line x1="125.20" y1="245.70" x2="127.80" y2="245.70" class="crop"/>
+    <line x1="129.00" y1="246.90" x2="129.00" y2="249.50" class="crop"/>
+    <line x1="184.20" y1="245.70" x2="186.80" y2="245.70" class="crop"/>
+    <line x1="183.00" y1="246.90" x2="183.00" y2="249.50" class="crop"/>
+    <rect x="131.00" y="239.20" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="136.00" y="239.20" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="146.00" y="239.20" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="151.00" y="239.20" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="156.00" y="239.20" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="161.00" y="239.20" width="5.00" height="5.00" fill="#000000"/>
+    <rect x="176.00" y="239.20" width="5.00" height="5.00" fill="#000000"/>
+  </g>
+</svg>
