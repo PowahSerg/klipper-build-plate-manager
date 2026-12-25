@@ -20,6 +20,7 @@ Dependencies on Raspberry Pi / Klipper host:
 
 import argparse
 import json
+import subprocess
 import sys
 import time
 import urllib.error
@@ -206,9 +207,39 @@ def detect_tag_in_frame(
     return None
 
 
-def send_gcode(moonraker_url: str, script: str, timeout: float = 5.0) -> bool:
-    """Send a G-code command to Klipper via Moonraker."""
+def send_gcode(moonraker_url: str, script: str, timeout: float = 5.0, async_delay: float = 0.15) -> bool:
+    """
+    Send a G-code command to Klipper via Moonraker.
+
+    When invoked from Klipper's RUN_SHELL_COMMAND, Klipper blocks its G-code queue
+    until this process exits, while Moonraker's /printer/gcode/script blocks until
+    Klipper executes the script. Spawning a detached child with closed stdio lets
+    detect_plate.py exit immediately so Klipper can run the callback with zero stall.
+    """
     url = f"{moonraker_url.rstrip('/')}/printer/gcode/script"
+    if async_delay > 0:
+        helper = (
+            "import json, sys, time, urllib.request; "
+            "time.sleep(float(sys.argv[3])); "
+            "data = json.dumps({'script': sys.argv[2]}).encode('utf-8'); "
+            "req = urllib.request.Request(sys.argv[1], data=data, "
+            "headers={'Content-Type': 'application/json'}, method='POST'); "
+            "urllib.request.urlopen(req, timeout=float(sys.argv[4])).read()"
+        )
+        try:
+            subprocess.Popen(
+                [sys.executable, "-c", helper, url, script, str(async_delay), str(timeout)],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+                close_fds=True,
+            )
+            return True
+        except Exception as exc:
+            print(f"[detect_plate] Async Moonraker dispatch failed ({script}): {exc}", file=sys.stderr)
+            return False
+
     payload = json.dumps({"script": script}).encode("utf-8")
     req = urllib.request.Request(
         url, data=payload, headers={"Content-Type": "application/json"}, method="POST"

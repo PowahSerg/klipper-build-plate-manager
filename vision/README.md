@@ -49,6 +49,25 @@ All **15 clip tags** and **15 flat bottom-plate labels** are pre-generated in [`
 - **Filament:** Print in **matte white + matte black ASA or ABS** (handles 110°C+ beds and avoids chamber LED glare).
 - **Custom plate thickness?** Edit [`plate_tag_clip.scad`](plate_tag_clip.scad) or re-run `python3 vision/generate_3mf_labels.py`.
 
+### Option B — Laser-Printable Cut-Out Labels (No Multi-Color 3D Printer Needed)
+
+Ready-to-print **1:1 exact millimeter scale** sheets for any monochrome or color laser printer live in [`vision/printable/`](printable/):
+
+| File | Paper Size | Contents |
+|---|---|---|
+| [`printable/plate_labels_A4.pdf`](printable/plate_labels_A4.pdf) | **A4** (`210 × 297 mm`) | 2 copies of all 15 tags (`#01`–`#15`), 100 mm calibration ruler, external crop marks |
+| [`printable/plate_labels_Letter.pdf`](printable/plate_labels_Letter.pdf) | **US Letter** (`8.5 × 11 in`) | 2 copies of all 15 tags (`#01`–`#15`), 100 mm calibration ruler, external crop marks |
+| [`printable/plate_labels_A4.svg`](printable/plate_labels_A4.svg) | **A4** (Vector SVG) | Editable vector version at exact `mm` scale |
+
+- **Print settings:** Print at **100% / Actual Size** (disable *"Fit to Page"*) and verify the `100 mm` ruler at the top of the sheet.
+- **Cutting:** Cut cleanly along the **external corner crop marks** (do not trim into the white quiet zone — `detect_plate.py` expects the full `54.0 × 8.0 mm` white outer rectangle with its `2.0 mm` left/right and `1.5 mm` top/bottom white margins).
+- **Recommended media:** **Matte white laser polyester/vinyl sticker paper** (handles 110–120°C beds and avoids chamber LED glare), or plain matte laser paper affixed to the cool front build-plate ear with clear matte tape or Kapton.
+- **Regenerate anytime:** `python3 vision/generate_printable_labels.py` (zero external dependencies).
+
+### Chamber Lighting During `PRINT_START`
+
+For reliable camera detection, **turn chamber lights to bright, static neutral white** (e.g. `80–100%` white, no dim/pulsing red or purple heating LED effects) and pause briefly (`G4 P500`) for webcam auto-exposure to settle *before* `SCAN_PLATE` runs. Let your heating/homing LED effects take over inside `_PRINT_START_CONTINUE` once the plate is confirmed.
+
 ---
 
 ## 2. One-Command Automated Install (Zero Manual Config)
