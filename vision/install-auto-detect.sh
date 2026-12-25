@@ -206,6 +206,27 @@ verbose: False
 [gcode_macro SCAN_PLATE]
 description: Scan build plate binary strip via webcam (auto-selects known plate or prompts to register new label)
 gcode:
+    # Ensure bright, static neutral-white chamber lighting before scanning
+    {% set cfg = printer.configfile.settings %}
+    {% if 'gcode_macro status_scanning' in cfg %}
+        STATUS_SCANNING
+        G4 P500
+    {% elif 'neopixel daybreak' in cfg %}
+        {% set ns = namespace(has_led_effects=false) %}
+        {% for k in cfg %}
+            {% if k.startswith('led_effect ') %}
+                {% set ns.has_led_effects = true %}
+            {% endif %}
+        {% endfor %}
+        {% if ns.has_led_effects %}
+            STOP_LED_EFFECTS LEDS="neopixel:Daybreak"
+        {% endif %}
+        SET_LED LED="Daybreak" RED=0.85 GREEN=0.85 BLUE=0.85 SYNC=0 TRANSMIT=1
+        G4 P500
+    {% elif 'output_pin caselight' in cfg %}
+        SET_PIN PIN=caselight VALUE=1.0
+        G4 P500
+    {% endif %}
     RESPOND MSG="📷 Scanning build plate label..."
     RUN_SHELL_COMMAND CMD=_DETECT_BUILD_PLATE_CMD
 EOF
