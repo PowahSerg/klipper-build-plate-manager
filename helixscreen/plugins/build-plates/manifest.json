@@ -1,0 +1,21 @@
+{
+  "id": "build-plates",
+  "name": "Build Plate Manager",
+  "version": "1.0.0",
+  "author": "PowahSerg",
+  "description": "Shows the active build plate and saved Z-offset live from Klipper, and opens SELECT_PLATE on tap.",
+  "permissions": ["gcode"],
+  "widgets": [
+    {
+      "id": "build-plates__tile",
+      "name": "Build Plate",
+      "icon": "layers",
+      "description": "Active build plate & Z-offset (tap to switch)",
+      "component": "build-plates__tile",
+      "colspan": 2,
+      "rowspan": 2,
+      "max_colspan": 4,
+      "max_rowspan": 2
+    }
+  ]
+}

@@ -185,15 +185,18 @@ def detect_tag_in_frame(
     gray = cv2.cvtColor(work, cv2.COLOR_BGR2GRAY)
     blurred = cv2.GaussianBlur(gray, (5, 5), 0)
 
-    # Try both Otsu and adaptive thresholding to handle uneven chamber LED lighting
+    # Try Otsu, adaptive, and high-brightness fixed thresholds to handle both
+    # dim LED lighting and bright daytime glare / clear-tape reflections
     _, thresh_otsu = cv2.threshold(blurred, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     thresh_adapt = cv2.adaptiveThreshold(
         blurred, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 31, -8
     )
+    _, thresh_hi185 = cv2.threshold(blurred, 185, 255, cv2.THRESH_BINARY)
+    _, thresh_hi215 = cv2.threshold(blurred, 215, 255, cv2.THRESH_BINARY)
 
     debug_img = work.copy() if debug_out else None
 
-    for mask in (thresh_otsu, thresh_adapt):
+    for mask in (thresh_otsu, thresh_hi215, thresh_hi185, thresh_adapt):
         contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         # Sort largest contours first
         contours = sorted(contours, key=cv2.contourArea, reverse=True)[:25]
