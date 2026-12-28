@@ -83,7 +83,7 @@ The installer automatically:
 1. Checks Moonraker and **aborts safely** if a print is currently running or paused.
 2. Installs `python3-opencv` and `python3-numpy` if missing.
 3. Installs Klipper's **`gcode_shell_command`** extension (from local KIAUH or GitHub) if missing.
-4. Installs `detect_plate.py` into `~/printer_data/config/scripts/` and updates `macros/build_plates.cfg` (preserving your custom `variable_plates`).
+4. Symlinks `detect_plate.py` into `~/printer_data/config/scripts/` (so Moonraker updates keep it current) and ensures `macros/build_plates.cfg` is symlinked and update-safe (migrating any legacy custom `variable_plates` to `macros/build_plates_user.cfg`).
 5. **Verifies your Crowsnest webcam snapshot URL** (prompts for a custom URL if no webcam responds on standard ports).
 6. **Auto-discovers your chamber LEDs** across your Klipper configs (excluding toolhead/logo/StealthBurner LEDs):
    - 1 light found → auto-configured.

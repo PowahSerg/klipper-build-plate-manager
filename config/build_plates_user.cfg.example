@@ -1,0 +1,113 @@
+#####################################################################
+#   Build Plate Manager — User Configuration (Update-Safe Overrides)
+#####################################################################
+# Copied by install.sh to:
+#   ~/printer_data/config/macros/build_plates_user.cfg
+#
+# Edit THAT file (macros/build_plates_user.cfg) to customize your
+# build plates, plate order, Z-offset mode, and default filament
+# Z-offsets. It is NOT tracked by Git and is loaded automatically by
+# macros/build_plates.cfg.
+#
+# Do NOT edit macros/build_plates.cfg directly — it is symlinked to
+# ~/klipper-build-plate-manager/config/build_plates.cfg so Moonraker
+# and Mainsail one-click updates stay clean with no dirty repo errors.
+#
+# After editing macros/build_plates_user.cfg, run RESTART in Klipper.
+
+[gcode_macro _BUILD_PLATES]
+# =====================================================================
+#   Z-Offset Mode (change this ONE value to switch between the 3 modes)
+# =====================================================================
+#   'plate_only' (DEFAULT) - Only uses each build plate's saved Z-offset.
+#                            All filaments on a plate share that same Z-offset.
+#   'blanket'              - Adds one shared filament Z-offset across ALL plates
+#                            (e.g. PETG +0.02mm on every build plate).
+#   'per_plate'            - Uses a separate filament Z-offset for EACH plate +
+#                            filament pair (e.g. PETG +0.02mm on Textured PEI,
+#                            +0.04mm on Smooth PEI).
+variable_offset_mode: 'plate_only'
+
+# Default blanket filament Z-offsets in mm (only used when variable_offset_mode is 'blanket').
+# Any value saved with SET_PLATE_OFFSET FILAMENT=... or SAVE_PLATE_OFFSET FILAMENT=1 overrides these.
+variable_filament_offsets: {
+    'PLA': 0.0,
+    'PETG': 0.0,
+    'ABS': 0.0,
+    'ASA': 0.0,
+    'TPU': 0.0,
+    'PC': 0.0,
+    'PA': 0.0,
+    }
+
+# Plate definitions:
+#   name              - Display name shown on prompt buttons
+#   max_bed_temp      - Maximum safe bed temperature (C) for this plate
+#   compatible        - Filament families that print cleanly with no special prep
+#   caution           - Dict of {family: reason} that need glue stick/release agent or extra care
+#   bed_temp_offset   - (Optional, UNTESTED — author does not own a CryoGrip/cool plate)
+#                       Dict of {family: delta_C} to automatically shift bed temp
+#                       for cool/CryoGrip-style plates, e.g. {'PLA': -20, 'PETG': -20}.
+#   filament_z_offset - (Optional) Dict of {family: delta_mm} default per-plate filament Z-offsets
+#                       (only used when variable_offset_mode is 'per_plate', e.g. {'PETG': 0.02}).
+#   Any other known filament family is flagged as INCOMPATIBLE.
+#
+# Example CryoGrip / Cool plate entry (add key to variable_plates and variable_plate_order):
+#   'cryogrip_frostbite': {
+#       'name': 'CryoGrip Frostbite',
+#       'max_bed_temp': 70,
+#       'compatible': ['PLA', 'PETG'],
+#       'caution': {},
+#       'bed_temp_offset': {'PLA': -20, 'PETG': -20},
+#       'filament_z_offset': {'PETG': 0.02},
+#   },
+variable_plates: {
+    'textured_pei': {
+        'name': 'Textured PEI',
+        'max_bed_temp': 120,
+        'compatible': ['PLA', 'PETG', 'ABS', 'ASA', 'TPU', 'PC', 'PA'],
+        'caution': {},
+    },
+    'smooth_pei': {
+        'name': 'Smooth PEI',
+        'max_bed_temp': 120,
+        'compatible': ['PLA', 'ABS', 'ASA'],
+        'caution': {
+            'PETG': 'PETG can bond permanently to Smooth PEI — apply glue stick/release agent first.',
+            'TPU': 'TPU can tear Smooth PEI — apply glue stick/release agent first.',
+            'PC': 'PC can over-adhere to Smooth PEI — apply glue stick/release agent first.',
+            'PA': 'Nylon/PA needs glue stick on Smooth PEI for reliable adhesion/release.',
+        },
+    },
+    'satin_pei': {
+        'name': 'Satin PEI',
+        'max_bed_temp': 120,
+        'compatible': ['PLA', 'PETG', 'ABS', 'ASA', 'TPU', 'PC', 'PA'],
+        'caution': {},
+    },
+    'peo_pey': {
+        'name': 'PEO/PEY Carbon',
+        'max_bed_temp': 85,
+        'compatible': ['PLA', 'PETG', 'TPU'],
+        'caution': {},
+    },
+    'up_textured_pei': {
+        'name': 'UP Textured PEI',
+        'max_bed_temp': 120,
+        'compatible': ['PLA', 'PETG', 'ABS', 'ASA', 'TPU', 'PC', 'PA'],
+        'caution': {},
+    },
+    'pek_rainbow': {
+        'name': 'PEK Rainbow',
+        'max_bed_temp': 85,
+        'compatible': ['PLA', 'PETG', 'TPU'],
+        'caution': {},
+    },
+    'black_textured_pei': {
+        'name': 'Black Textured PEI',
+        'max_bed_temp': 120,
+        'compatible': ['PLA', 'PETG', 'ABS', 'ASA', 'TPU', 'PC', 'PA'],
+        'caution': {},
+    },
+    }
+variable_plate_order: ['textured_pei', 'smooth_pei', 'satin_pei', 'peo_pey', 'up_textured_pei', 'pek_rainbow', 'black_textured_pei']

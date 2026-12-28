@@ -135,35 +135,94 @@ else
 fi
 
 # ----------------------------------------------------------------------------
-# 4. Install detect_plate.py and update build_plates.cfg (preserving user plates)
+# 4. Symlink detect_plate.py and ensure build_plates.cfg is symlinked & update-safe
 # ----------------------------------------------------------------------------
 mkdir -p "${MACRO_DIR}" "${SCRIPTS_DIR}"
-cp "${SCRIPT_DIR}/detect_plate.py" "${SCRIPTS_DIR}/detect_plate.py"
-chmod +x "${SCRIPTS_DIR}/detect_plate.py"
-echo "[OK] Installed ${SCRIPTS_DIR}/detect_plate.py"
+ln -sfn "${SCRIPT_DIR}/detect_plate.py" "${SCRIPTS_DIR}/detect_plate.py"
+echo "[OK] Symlinked ${SCRIPTS_DIR}/detect_plate.py -> ${SCRIPT_DIR}/detect_plate.py"
 
 BUILD_PLATES_DST="${MACRO_DIR}/build_plates.cfg"
-if [ ! -f "${BUILD_PLATES_DST}" ]; then
-    cp "${REPO_DIR}/config/build_plates.cfg" "${BUILD_PLATES_DST}"
-    echo "[OK] Installed ${BUILD_PLATES_DST}"
+BUILD_PLATES_USER="${MACRO_DIR}/build_plates_user.cfg"
+ENGINE_CFG="${REPO_DIR}/config/build_plates.cfg"
+EXAMPLE_USER_CFG="${REPO_DIR}/config/build_plates_user.cfg.example"
+
+if [ -L "${BUILD_PLATES_DST}" ]; then
+    if [ ! -f "${BUILD_PLATES_USER}" ]; then
+        cp "${EXAMPLE_USER_CFG}" "${BUILD_PLATES_USER}"
+        echo "[OK] Created ${BUILD_PLATES_USER}"
+    fi
+    echo "[OK] ${BUILD_PLATES_DST} is symlinked (includes automatic plate recognition macros)"
+elif [ ! -e "${BUILD_PLATES_DST}" ]; then
+    if [ ! -f "${BUILD_PLATES_USER}" ]; then
+        cp "${EXAMPLE_USER_CFG}" "${BUILD_PLATES_USER}"
+        echo "[OK] Created ${BUILD_PLATES_USER}"
+    fi
+    ln -sfn "${ENGINE_CFG}" "${BUILD_PLATES_DST}"
+    echo "[OK] Symlinked ${BUILD_PLATES_DST} -> ${ENGINE_CFG}"
 elif ! grep -q "_PLATE_TAG_DETECTED" "${BUILD_PLATES_DST}"; then
     BACKUP="${BUILD_PLATES_DST}.bak.${STAMP}"
     cp "${BUILD_PLATES_DST}" "${BACKUP}"
-    cp "${REPO_DIR}/config/build_plates.cfg" "${BUILD_PLATES_DST}"
-    # Preserve user's existing variable_plates and variable_plate_order blocks
-    python3 - "${BACKUP}" "${BUILD_PLATES_DST}" <<'PY'
-import re, sys
-old_txt = open(sys.argv[1], "r", encoding="utf-8").read()
-new_txt = open(sys.argv[2], "r", encoding="utf-8").read()
-m_old = re.search(r"(variable_plates:\s*\{.*?\n\s*\}\nvariable_plate_order:\s*\[.*?\])", old_txt, re.S)
-m_new = re.search(r"(variable_plates:\s*\{.*?\n\s*\}\nvariable_plate_order:\s*\[.*?\])", new_txt, re.S)
-if m_old and m_new:
-    merged = new_txt[:m_new.start()] + m_old.group(1) + new_txt[m_new.end():]
-    open(sys.argv[2], "w", encoding="utf-8").write(merged)
-    print("[OK] Updated build_plates.cfg and preserved your custom plate list")
-else:
-    print("[WARN] Updated build_plates.cfg (backup saved at " + sys.argv[1] + ")")
+    if [ ! -f "${BUILD_PLATES_USER}" ]; then
+        # Migrate user's existing custom variables into build_plates_user.cfg
+        python3 - "${BACKUP}" "${ENGINE_CFG}" "${BUILD_PLATES_USER}" <<'PY' || cp "${EXAMPLE_USER_CFG}" "${BUILD_PLATES_USER}"
+import ast, configparser, io, re, sys
+
+backup_path, engine_path, user_path = sys.argv[1:4]
+USER_VARS = ("variable_offset_mode", "variable_filament_offsets", "variable_plates", "variable_plate_order")
+
+def strip_hash(data):
+    return "\n".join(line[:line.find("#")] if "#" in line else line for line in data.replace("\r\n", "\n").split("\n"))
+
+def extract_block(sec_text, key):
+    lines = sec_text.splitlines()
+    pat = re.compile(rf"^{re.escape(key)}\s*[:=]")
+    start = next((i for i, l in enumerate(lines) if pat.match(l)), None)
+    if start is None:
+        return None
+    end = start + 1
+    while end < len(lines):
+        nxt = lines[end]
+        if nxt.startswith((" ", "\t")):
+            end += 1
+        elif nxt.strip() == "":
+            peek = end + 1
+            while peek < len(lines) and lines[peek].strip() == "":
+                peek += 1
+            if peek < len(lines) and lines[peek].startswith((" ", "\t")):
+                end += 1
+            else:
+                break
+        else:
+            break
+    while end > start + 1 and lines[end - 1].strip() == "":
+        end -= 1
+    return "\n".join(lines[start:end])
+
+raw = open(backup_path, "r", encoding="utf-8").read()
+cfg = configparser.RawConfigParser(strict=False, inline_comment_prefixes=(";", "#"))
+cfg.read_file(io.StringIO(strip_hash(raw)), backup_path)
+m_sec = re.search(r"^\[gcode_macro\s+_BUILD_PLATES\][ \t]*\n(.*?)(?=^\[|\Z)", raw.replace("\r\n", "\n"), re.M | re.S)
+sec_text = m_sec.group(1) if m_sec else ""
+blocks = []
+for var in USER_VARS:
+    if cfg.has_option("gcode_macro _BUILD_PLATES", var):
+        blocks.append(extract_block(sec_text, var) or f"{var}: {cfg.get('gcode_macro _BUILD_PLATES', var)}")
+if not blocks:
+    raise RuntimeError("No user variables found in backup")
+text = "[gcode_macro _BUILD_PLATES]\n" + "\n\n".join(blocks) + "\n"
+merged = configparser.RawConfigParser(strict=False, inline_comment_prefixes=(";", "#"))
+merged.read_file(io.StringIO(strip_hash(open(engine_path, "r", encoding="utf-8").read())), engine_path)
+merged.read_file(io.StringIO(strip_hash(text)), user_path)
+for var in USER_VARS:
+    ast.literal_eval(merged.get("gcode_macro _BUILD_PLATES", var))
+open(user_path, "w", encoding="utf-8").write(text)
+print(f"[OK] Migrated custom plates & settings -> {user_path}")
 PY
+    else
+        echo "[OK] Preserved existing ${BUILD_PLATES_USER}"
+    fi
+    ln -sfn "${ENGINE_CFG}" "${BUILD_PLATES_DST}"
+    echo "[OK] Upgraded ${BUILD_PLATES_DST} to symlink -> ${ENGINE_CFG} (backup: ${BACKUP})"
 else
     echo "[OK] ${BUILD_PLATES_DST} already includes automatic plate recognition macros"
 fi
@@ -459,7 +518,7 @@ candidates = list(cfg_dir.glob("*.cfg")) + list((cfg_dir / "macros").glob("*.cfg
 wired = False
 
 for path in candidates:
-    if path.name in ("build_plates.cfg", "auto_plate_detect.cfg") or ".bak." in path.name:
+    if path.name in ("build_plates.cfg", "build_plates_user.cfg", "auto_plate_detect.cfg") or ".bak." in path.name:
         continue
     try:
         txt = path.read_text(encoding="utf-8")
