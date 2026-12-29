@@ -29,6 +29,7 @@ Mostly to **protect me from myself**.
 - [Attribution & Credits](#attribution--credits)
 - [How It Works](#how-it-works)
 - [Installation on Another Voron / Klipper Printer](#installation-on-another-voron--klipper-printer)
+- [Updating via Moonraker / Mainsail (One-Click Updates)](#updating-via-moonraker--mainsail-one-click-updates)
 - [Probe-Specific Setup (Cartographer, Beacon, Voron Tap & Dockable Probes)](#probe-specific-setup-cartographer-beacon-voron-tap--dockable-probes)
 - [Customizing Your Build Plates](#customizing-your-build-plates)
 - [Z-Offset Modes (3 Options — One Variable)](#z-offset-modes-3-options--one-variable)
@@ -99,7 +100,8 @@ flowchart LR
 ```text
 klipper-build-plate-manager/
 ├── config/
-│   └── build_plates.cfg                # Core Klipper macros & plate registry
+│   ├── build_plates.cfg                # Core Klipper macros & defaults (symlinked)
+│   └── build_plates_user.cfg.example   # User plate & Z-offset mode override template
 ├── klipperscreen/
 │   ├── KlipperScreen.conf.example      # Menu entries & hidden macro list
 │   └── addons/
@@ -108,11 +110,12 @@ klipper-build-plate-manager/
 ├── examples/
 │   ├── printer_cfg_snippet.cfg         # Required [include], [save_variables], [respond]
 │   ├── print_start_snippet.cfg         # PRINT_START + _PRINT_START_CONTINUE pattern
-│   └── pause_resume_snippet.cfg        # Guarded RESUME & CANCEL_PRINT macros
+│   ├── pause_resume_snippet.cfg        # Guarded RESUME & CANCEL_PRINT macros
+│   └── moonraker_conf_snippet.cfg      # Moonraker / Mainsail Update Manager config
 ├── scripts/
 │   └── setup-mainsail-panel.py         # Automated Mainsail dashboard panel setup
 ├── docs/images/                        # UI mockups & workflow diagram
-└── install.sh                          # Safe installer script for Raspberry Pi / Klipper host
+└── install.sh                          # Safe symlink installer & Moonraker updater setup
 ```
 
 ---
@@ -134,23 +137,32 @@ SSH into your printer host (e.g. Raspberry Pi) and run:
 cd ~
 git clone https://github.com/PowahSerg/klipper-build-plate-manager.git
 cd klipper-build-plate-manager
-chmod +x install.sh
 ./install.sh
 ```
 
 The installer safely:
-1. Copies `config/build_plates.cfg` to `~/printer_data/config/macros/build_plates.cfg` (backing up any existing file).
-2. Installs `build_plates.py` (and optionally `fine_tune_z.py`) into `~/KlipperScreen/addons/` (gitignored by KlipperScreen so it survives updates).
-3. Optionally runs `scripts/setup-mainsail-panel.py` to create the dedicated **Build Plates** dashboard card in Mainsail.
+1. Symlinks `config/build_plates.cfg` to `~/printer_data/config/macros/build_plates.cfg` and creates an update-safe `~/printer_data/config/macros/build_plates_user.cfg` (automatically migrating custom plates if upgrading from a copy-based install, with a timestamped backup).
+2. Symlinks `build_plates.py` (and optionally `fine_tune_z.py`) into `~/KlipperScreen/addons/` (gitignored by KlipperScreen so it survives updates).
+3. Upgrades an existing copied `detect_plate.py` (if present) to a symlink.
+4. Optionally adds `[update_manager klipper-build-plate-manager]` to `~/printer_data/config/moonraker.conf` for one-click updates in Mainsail / Fluidd / KlipperScreen.
+5. Optionally runs `scripts/setup-mainsail-panel.py` to create the dedicated **Build Plates** dashboard card in Mainsail.
 
-Then complete **Steps 2–6** below to wire up your `printer.cfg`, `PRINT_START`, `PAUSE`/`RESUME`/`CANCEL_PRINT`, slicer, and `KlipperScreen.conf`.
+Then complete **Steps 2–7** below to wire up your `printer.cfg`, `PRINT_START`, `PAUSE`/`RESUME`/`CANCEL_PRINT`, slicer, and `KlipperScreen.conf`.
 
 ---
 
 ### Option B — Manual Installation (Step by Step)
 
-#### Step 1: Copy `build_plates.cfg`
-Copy [`config/build_plates.cfg`](config/build_plates.cfg) into `~/printer_data/config/macros/build_plates.cfg`.
+#### Step 1: Symlink `build_plates.cfg` & Copy `build_plates_user.cfg`
+For Moonraker/Mainsail updates, symlink the core macro file and copy the user override template:
+
+```bash
+mkdir -p ~/printer_data/config/macros
+ln -sfn ~/klipper-build-plate-manager/config/build_plates.cfg ~/printer_data/config/macros/build_plates.cfg
+cp ~/klipper-build-plate-manager/config/build_plates_user.cfg.example ~/printer_data/config/macros/build_plates_user.cfg
+```
+
+*(Copy-based installs without `build_plates_user.cfg` also continue to work — `build_plates.cfg` keeps sensible defaults and silently skips `build_plates_user.cfg` if absent.)*
 
 #### Step 2: Update `printer.cfg`
 Add the following to `~/printer_data/config/printer.cfg` (see [`examples/printer_cfg_snippet.cfg`](examples/printer_cfg_snippet.cfg)):
@@ -220,7 +232,12 @@ Or configure it manually in Mainsail:
 4. Under **Settings → Dashboard**, place **Build Plates** where you want it.
 
 #### Step 7: Set Up KlipperScreen Native Panel & Optional 4-Step Z Fine Tuning
-1. Copy [`klipperscreen/addons/build_plates.py`](klipperscreen/addons/build_plates.py) (and optionally [`klipperscreen/addons/fine_tune_z.py`](klipperscreen/addons/fine_tune_z.py)) into `~/KlipperScreen/addons/`.
+1. Symlink [`klipperscreen/addons/build_plates.py`](klipperscreen/addons/build_plates.py) (and optionally [`klipperscreen/addons/fine_tune_z.py`](klipperscreen/addons/fine_tune_z.py)) into `~/KlipperScreen/addons/`:
+   ```bash
+   mkdir -p ~/KlipperScreen/addons
+   ln -sfn ~/klipper-build-plate-manager/klipperscreen/addons/build_plates.py ~/KlipperScreen/addons/build_plates.py
+   ln -sfn ~/klipper-build-plate-manager/klipperscreen/addons/fine_tune_z.py ~/KlipperScreen/addons/fine_tune_z.py
+   ```
 2. Enable add-ons in KlipperScreen: **Settings → Enable Add-ons** (sets `enable_addons = True` in `KlipperScreen.conf`).
 3. Add the menu entries from [`klipperscreen/KlipperScreen.conf.example`](klipperscreen/KlipperScreen.conf.example) **above** the `#~# --- Do not edit below this line ---` marker in `~/printer_data/config/KlipperScreen.conf`:
    ```ini
@@ -242,6 +259,35 @@ Or configure it manually in Mainsail:
    #~# list_plates = False
    ```
 5. Restart **Klipper** and **KlipperScreen**.
+
+---
+
+## Updating via Moonraker / Mainsail (One-Click Updates)
+
+`install.sh` sets up symlinks and offers to register this repository with Moonraker's `[update_manager]` so you can update directly from **Mainsail → Settings → Update Manager**, **Fluidd**, or **KlipperScreen**.
+
+### Manual `moonraker.conf` Entry
+Add the snippet from [`examples/moonraker_conf_snippet.cfg`](examples/moonraker_conf_snippet.cfg) to `~/printer_data/config/moonraker.conf` and restart Moonraker:
+
+```ini
+[update_manager klipper-build-plate-manager]
+type: git_repo
+channel: dev
+path: ~/klipper-build-plate-manager
+origin: https://github.com/PowahSerg/klipper-build-plate-manager.git
+primary_branch: main
+managed_services: klipper
+```
+
+- **Channels:** Use `channel: dev` (default) to receive every commit pushed to `main`, or switch to `channel: beta` / `channel: stable` to only update on tagged releases (e.g. `v1.0.0`).
+- **Automatic restarts:** Moonraker pulls the latest commit through the symlinks and automatically restarts **Klipper** to reload macros. If a release updates the KlipperScreen add-ons, restart **KlipperScreen** from the Power menu afterward.
+- **Migrating an older copy-based install:** Simply run:
+  ```bash
+  cd ~/klipper-build-plate-manager
+  git pull
+  ./install.sh
+  ```
+  The installer backs up your existing `macros/build_plates.cfg`, automatically migrates your custom `variable_offset_mode`, `variable_filament_offsets`, `variable_plates`, and `variable_plate_order` into `macros/build_plates_user.cfg`, switches your files to symlinks, and registers the Moonraker update entry.
 
 ---
 
@@ -312,7 +358,7 @@ The core build plate macros work with any Klipper probe — only the homing/prob
 
 ## Customizing Your Build Plates
 
-Every build plate lives inside `[gcode_macro _BUILD_PLATES]` at the top of `build_plates.cfg` in two variables:
+Every build plate lives inside `[gcode_macro _BUILD_PLATES]` in `macros/build_plates_user.cfg` (or `build_plates.cfg` on legacy copy-based installs) in two variables:
 1. **`variable_plates`** — a dictionary mapping each plate's unique lowercase key (e.g. `'cryogrip_frostbite'`) to its rules.
 2. **`variable_plate_order`** — a list of those exact keys controlling the order buttons appear in Mainsail and KlipperScreen.
 
@@ -507,8 +553,8 @@ Automatic camera-based plate recognition is **100% opt-in** (printers without a 
   Ensure `[include mainsail.cfg]` (or `fluidd.cfg`) is loaded in `printer.cfg` *before* `build_plates.cfg`, `print_start.cfg`, and `pause_resume.cfg`.
 - **Will updating KlipperScreen delete the add-ons?**
   No — `~/KlipperScreen/addons/` is gitignored by KlipperScreen specifically for third-party add-ons, and neither add-on modifies any core KlipperScreen file.
-- **Will updating `build_plates.cfg` wipe my saved Z-offsets?**
-  No — offsets live in `~/printer_data/config/saved_variables.cfg` under `plate_offset_<key>`. As long as you keep the same plate key (e.g. `textured_pei`), your saved offsets persist across edits and restarts.
+- **Will updating `build_plates.cfg` wipe my saved Z-offsets or custom plates?**
+  No — offsets live in `~/printer_data/config/saved_variables.cfg` under `plate_offset_<key>`, and your custom plate definitions, order, Z-offset mode, and default filament offsets live in `~/printer_data/config/macros/build_plates_user.cfg` (outside Git). As long as you keep the same plate key (e.g. `textured_pei`), both persist across Moonraker/Mainsail updates and restarts. Note: edit `macros/build_plates_user.cfg`, not the symlinked `macros/build_plates.cfg` (editing the symlinked file dirties the repo and can block Moonraker updates).
 - **Can I use this with Fluidd or Mobileraker?**
   Yes! The pre-print `action:prompt_*` modals work natively in Mainsail, Fluidd, KlipperScreen, and Mobileraker. Only `scripts/setup-mainsail-panel.py` is Mainsail-specific.
 

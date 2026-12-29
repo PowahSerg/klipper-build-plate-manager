@@ -2,6 +2,20 @@
 
 All notable changes to **Klipper Build Plate Manager** will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- **Moonraker / Mainsail Update Manager Support:**
+  - Added [`examples/moonraker_conf_snippet.cfg`](examples/moonraker_conf_snippet.cfg) (`[update_manager klipper-build-plate-manager]`) for one-click updates in Mainsail, Fluidd, and KlipperScreen (`managed_services: klipper`).
+  - Added [`config/build_plates_user.cfg.example`](config/build_plates_user.cfg.example) and automatic optional `[include build_plates_user.cf[g]]` at the end of `config/build_plates.cfg` so user plate definitions, Z-offset mode, and default filament offsets stay outside Git and survive updates.
+
+### Changed
+- **`install.sh` & `vision/install-auto-detect.sh`:**
+  - Switched from copying (`cp`) to symlinking (`ln -sfn`) `config/build_plates.cfg`, KlipperScreen add-ons, and `vision/detect_plate.py` so Moonraker `git pull` updates apply immediately.
+  - Added automatic migration of custom `variable_offset_mode`, `variable_filament_offsets`, `variable_plates`, and `variable_plate_order` from legacy copy-based `build_plates.cfg` files into `macros/build_plates_user.cfg` (with backup and Klipper-syntax validation).
+  - `install.sh` now prompts to register `[update_manager klipper-build-plate-manager]` in `moonraker.conf` (with backup) and supports `-y`/`--yes`, `--moonraker`, `--moonraker-conf`, and `--skip-mainsail-panel`.
+  - Set executable git file mode (`100755`) on `install.sh` so running it never dirties the repo under Moonraker.
+
 ## [v1.0.0] - 2026-12-21
 
 ### Added
