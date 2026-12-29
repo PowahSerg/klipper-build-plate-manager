@@ -107,18 +107,26 @@ The installer automatically:
 
 - **Hard disable / remove from Klipper:** Simply comment out `[include macros/auto_plate_detect.cfg]` in `printer.cfg` and restart Klipper. Because `PRINT_START` uses `_PLATE_START_PICKER`, commenting out that one include cleanly falls back to the manual picker with zero `Unknown command` errors.
 
-### Accessible Chamber Lighting Configuration (No Jinja Edits Needed)
+### Accessible Pre-Scan Homing & Chamber Lighting Configuration (No Jinja Edits Needed)
 
-At the top of `macros/auto_plate_detect.cfg`, edit just 4 simple variables to match any printer's lighting:
+At the top of `macros/auto_plate_detect.cfg`, edit these simple variables to clear the toolhead out of the camera's view and match your printer's lighting:
 
 ```ini
 [gcode_macro SCAN_PLATE]
+# Pre-scan homing (prevents the toolhead from blocking the front plate label)
+variable_home_before_scan: "xy"    # "xy" (default: G28 X Y / rear park), "xyz" (full G28 + rear park), or "none"
+variable_park_z: 0                 # Only used with "xyz" (e.g. 50 lifts gantry to Z=50mm before scanning)
+
+# Chamber lighting
 variable_light_type: "auto"        # "auto", "neopixel", "led", "output_pin", "macro", or "none"
 variable_light_name: ""            # e.g. "Daybreak", "caselight", "chamber_lights", or macro name
 variable_light_brightness: 0.85    # 0.0 - 1.0 (neutral white for RGB/neopixel/led; PWM duty for output_pin)
 variable_light_settle_ms: 500      # Camera auto-exposure settle delay (ms)
 ```
 
+- **`"xy"` (default):** Runs `G28 X Y` (or moves straight to rear X/Y max if already homed) + `M400` before snapping a photo — pulling the toolhead to the back-right corner without probing Z early.
+- **`"xyz"`:** Runs full `G28`, optionally lifts Z to `park_z`, and parks at rear X/Y max + `M400`.
+- **`"none"`:** Skips all motion before scanning.
 - Set `variable_light_type: "none"` if your printer has no chamber lights (zero errors, zero delay).
 - Set `variable_light_type: "macro"` and `variable_light_name: "YOUR_LIGHT_MACRO"` to call any custom lighting macro before scanning.
 

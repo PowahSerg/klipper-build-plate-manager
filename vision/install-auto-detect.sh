@@ -376,6 +376,13 @@ verbose: False
 
 [gcode_macro SCAN_PLATE]
 description: Scan build plate binary strip via webcam (auto-selects known plate or prompts to register new label)
+# --- Pre-Scan Homing (prevents the toolhead from blocking the plate label) ---
+#   home_before_scan: "xy"   (DEFAULT — runs G28 X Y and parks at rear without probing Z early)
+#                     "xyz"  (runs full G28, lifts to park_z if > 0, and parks at rear)
+#                     "none" (skip homing/moving before scanning)
+#   park_z:           0      (only used when home_before_scan is "xyz"; e.g. 50 lifts gantry to Z=50mm)
+variable_home_before_scan: "xy"
+variable_park_z: 0
 # --- Accessible Chamber Lighting Configuration (no Jinja edits required) ---
 #   light_type: "auto", "neopixel", "led", "output_pin", "macro", or "none"
 #   light_name: exact Klipper light/pin/macro name (e.g. "Daybreak", "caselight")
@@ -385,10 +392,31 @@ variable_light_brightness: 0.85
 variable_light_settle_ms: 500
 gcode:
     {% set cfg = printer.configfile.settings %}
+    {% set home_mode = home_before_scan|default('xy')|string|lower %}
+    {% set pz = park_z|default(0)|float %}
     {% set ltype = light_type|string|lower %}
     {% set lname = light_name|string %}
     {% set b = light_brightness|float %}
     {% set settle = light_settle_ms|int %}
+
+    # Clear the toolhead out of the camera's view before taking a snapshot
+    {% if home_mode == 'xy' %}
+        {% if 'x' not in printer.toolhead.homed_axes or 'y' not in printer.toolhead.homed_axes %}
+            G28 X Y
+        {% else %}
+            G90
+            G1 X{printer.toolhead.axis_maximum.x - 5} Y{printer.toolhead.axis_maximum.y - 5} F6000
+        {% endif %}
+        M400
+    {% elif home_mode == 'xyz' %}
+        G28
+        G90
+        {% if pz > 0 %}
+            G1 Z{pz} F3000
+        {% endif %}
+        G1 X{printer.toolhead.axis_maximum.x - 5} Y{printer.toolhead.axis_maximum.y - 5} F6000
+        M400
+    {% endif %}
 
     {% set ns = namespace(has_led_effects=false, used_type="", used_name="") %}
     {% for k in cfg %}
