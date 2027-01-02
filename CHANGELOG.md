@@ -2,19 +2,27 @@
 
 All notable changes to **Klipper Build Plate Manager** will be documented in this file.
 
-## [Unreleased]
+## [v1.1.0] - 2027-01-02
 
 ### Added
+- **Automatic Camera Plate Recognition (`vision/`):**
+  - Opt-in webcam binary strip scanner (`detect_plate.py`) with anchor-to-anchor auto-span, multi-band decoding, daytime brightness passes, and zero-config tag registration stored in `saved_variables.cfg`.
+  - Instant `AUTO_PLATE_DETECT ENABLE=0|1` toggle (no Klipper restart required).
+  - Pre-scan homing (`variable_home_before_scan: "xy"`) and automatic chamber LED discovery in `SCAN_PLATE` so the toolhead clears the label and lighting stays consistent.
+  - Ready-to-print global paper PDFs (A4, US Letter, US Legal, JIS B5, A5), OrcaSlicer `.3mf` clips/labels, and **Brother P-touch 12 mm TZe** labels (PDF, 180 dpi PNG, SVG, and native `.lbx` files).
+  - Zero-dependency P-touch label generators (`vision/generate_ptouch_12mm_labels.py` and `vision/generate_ptouch_lbx.py`) supporting `--config`, `--plates`, `--tags`, and `--output-dir` (defaulting to `~/build_plate_labels_12mm/` so Moonraker Update Manager stays clean).
 - **Moonraker / Mainsail Update Manager Support:**
   - Added [`examples/moonraker_conf_snippet.cfg`](examples/moonraker_conf_snippet.cfg) (`[update_manager klipper-build-plate-manager]`) for one-click updates in Mainsail, Fluidd, and KlipperScreen (`managed_services: klipper`).
-  - Added [`config/build_plates_user.cfg.example`](config/build_plates_user.cfg.example) and automatic optional `[include build_plates_user.cf[g]]` at the end of `config/build_plates.cfg` so user plate definitions, Z-offset mode, and default filament offsets stay outside Git and survive updates.
+  - Added [`config/build_plates_user.cfg.example`](config/build_plates_user.cfg.example) and optional `[include build_plates_user.cf[g]]` so custom plate definitions, Z-offset mode, and default filament offsets survive updates.
+- **HelixScreen Plugin:** Added the `build-plates` Lua plugin under `helixscreen/`.
+- **Mainsail Prompt Polish:** Added HEX button colors and two-step cancel confirmation in the plate picker.
 
 ### Changed
 - **`install.sh` & `vision/install-auto-detect.sh`:**
-  - Switched from copying (`cp`) to symlinking (`ln -sfn`) `config/build_plates.cfg`, KlipperScreen add-ons, and `vision/detect_plate.py` so Moonraker `git pull` updates apply immediately.
-  - Added automatic migration of custom `variable_offset_mode`, `variable_filament_offsets`, `variable_plates`, and `variable_plate_order` from legacy copy-based `build_plates.cfg` files into `macros/build_plates_user.cfg` (with backup and Klipper-syntax validation).
-  - `install.sh` now prompts to register `[update_manager klipper-build-plate-manager]` in `moonraker.conf` (with backup) and supports `-y`/`--yes`, `--moonraker`, `--moonraker-conf`, and `--skip-mainsail-panel`.
-  - Set executable git file mode (`100755`) on `install.sh` so running it never dirties the repo under Moonraker.
+  - Switched from copying (`cp`) to symlinking (`ln -sfn`) `config/build_plates.cfg`, KlipperScreen add-ons, and `vision/detect_plate.py` so Moonraker `git pull` updates apply right away.
+  - Added automatic migration of legacy user variables into `macros/build_plates_user.cfg` (with backup and validation).
+  - `install.sh` now offers to add `[update_manager klipper-build-plate-manager]` to `moonraker.conf` and supports `-y`/`--yes`, `--moonraker`, `--moonraker-conf`, and `--skip-mainsail-panel`.
+  - Tracked `install.sh` as executable (`100755`) so running it doesn't dirty the repo.
 
 ## [v1.0.0] - 2026-12-21
 

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="54.0mm" height="12.0mm" viewBox="0 0 54.0 12.0">
+  <rect x="0" y="0" width="54.0" height="12.0" fill="#ffffff"/>
+  <rect x="2.00" y="1.80" width="5.00" height="5.00" fill="#000000"/>
+  <rect x="7.00" y="1.80" width="5.00" height="5.00" fill="#000000"/>
+  <rect x="17.00" y="1.80" width="5.00" height="5.00" fill="#000000"/>
+  <rect x="32.00" y="1.80" width="5.00" height="5.00" fill="#000000"/>
+  <rect x="47.00" y="1.80" width="5.00" height="5.00" fill="#000000"/>
+  <text x="27.00" y="10.45" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold" font-size="2.15" fill="#000000">#09 Plate 09</text>
+</svg>

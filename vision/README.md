@@ -67,6 +67,43 @@ All **15 front-lip clips** and **15 flat bottom-plate labels** are pre-generated
 | [`models/3mf/clips/`](models/3mf/clips/) | Individual front-lip clips (`plate_tag_01.3mf` … `plate_tag_15.3mf`) | `54 × 8 × 3.55 mm` |
 | [`models/3mf/bottom_labels/`](models/3mf/bottom_labels/) | Individual flat bottom labels (`plate_tag_bottom_01.3mf` … `plate_tag_bottom_15.3mf`) | `54 × 8 × 1.60 mm` |
 
+### Option C — Brother P-touch 12 mm TZe Tape *(Clean, Durable & Ready-to-Print)*
+
+If you have a Brother P-touch printer (tested on a **PT-P710BT** with **12 mm white TZe tape**, e.g. `TZe-M231` matte or `TZe-231` laminated), you can print crisp 54 × 12 mm labels with the binary strip on top and human-readable text underneath. The text sits safely below `detect_plate.py`'s scan bands, so it won't interfere with detection.
+
+Pre-built files for all 15 tags (`#01`–`#15`) are in [`vision/printable/ptouch_12mm/`](printable/ptouch_12mm/):
+
+- **`number_only/`** — `#01` through `#15` (multi-page PDF, 180 dpi PNGs, SVGs).
+- **`name_and_number/`** — `#01 Textured PEI`, `#02 Smooth PEI`, etc. (default plate names).
+- **`lbx/`** — Native **Brother P-touch Editor 6** `.lbx` files (both combined 15-sheet files and individual tag files) with embedded 1:1 uncompressed strip bitmaps and editable text.
+
+#### Generating Custom Labels (Update-Manager-Safe)
+
+Both scripts have **zero external dependencies** and write to `~/build_plate_labels_12mm/` by default so running them on your Klipper host never leaves untracked files inside the repo (keeping Moonraker Update Manager clean).
+
+```bash
+# 1. Generate PDF, 180 dpi PNG, and SVG labels using your own build_plates_user.cfg
+python3 vision/generate_ptouch_12mm_labels.py \
+  --config ~/printer_data/config/macros/build_plates_user.cfg
+
+# 2. Or pass plate names inline and only generate specific tags
+python3 vision/generate_ptouch_12mm_labels.py \
+  --plates "1:Textured PEI,2:Smooth PEI,3:Satin PEI" \
+  --tags 1-3
+
+# 3. Generate native P-touch Editor 6 (.lbx) files the same way
+python3 vision/generate_ptouch_lbx.py \
+  --config ~/printer_data/config/macros/build_plates_user.cfg
+
+# Optional: choose a custom output folder
+python3 vision/generate_ptouch_12mm_labels.py --output-dir ~/my-labels
+```
+
+**Printing tips:**
+- Use **white tape with black print** (matte `TZe-M231` reduces glare under chamber LEDs compared to glossy `TZe-231`).
+- Stick the label squarely along the front build-plate ear and leave the white border around the black blocks intact.
+- When printing from PDF, choose **100% / Actual Size** on 12 mm tape (disable scaling).
+
 ---
 
 ## 2. One-Command Automated Install
